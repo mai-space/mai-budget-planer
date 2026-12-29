@@ -132,4 +132,21 @@ void main() {
       throwsA(isA<BackupException>()),
     );
   });
+
+  test('hub sign-in never goes into backups and survives a restore', () async {
+    await seed();
+    await (db.update(db.hubConfig)..where((t) => t.id.equals(1))).write(
+      const HubConfigCompanion(account: Value('{"secret":"device-a"}')),
+    );
+    final file = await service.createBackupFile('geheim123');
+    await (db.update(db.hubConfig)..where((t) => t.id.equals(1))).write(
+      const HubConfigCompanion(account: Value('{"secret":"device-b"}')),
+    );
+    await service.restoreFile(file.path, 'geheim123');
+    final config = await db.select(db.hubConfig).getSingle();
+    expect(config.account, '{"secret":"device-b"}');
+    // Wiederhergestellte Zeilen werden beim nächsten Abgleich hochgeladen.
+    final items = await db.select(db.budgetItems).get();
+    expect(items.every((i) => i.hubDirty == true && i.hubRev == 0), isTrue);
+  });
 }

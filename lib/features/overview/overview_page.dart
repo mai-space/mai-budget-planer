@@ -8,12 +8,22 @@ import '../../l10n/l10n.dart';
 import '../../shell/app_shell.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/profile_avatar.dart';
 import '../items/item_form_page.dart';
 
 /// Übersicht: Einkommen, geplante Posten, frei verfügbar, Budgetregel,
 /// Bereiche und Rücklagen — entspricht dem Blatt „Übersicht“.
-class OverviewPage extends StatelessWidget {
+class OverviewPage extends StatefulWidget {
   const OverviewPage({super.key});
+
+  @override
+  State<OverviewPage> createState() => _OverviewPageState();
+}
+
+class _OverviewPageState extends State<OverviewPage> {
+  /// Ausgewählte Person („Für wen?“); `null` = noch nicht gewählt → ich,
+  /// `''` = ganzer Haushalt.
+  String? _focus;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +31,9 @@ class OverviewPage extends StatelessWidget {
     final s = scope.snapshot;
     final l10n = context.l10n;
     final insights = Insights.analyze(s);
+    var focus = _focus ?? s.ownPerson?.id ?? '';
+    if (focus.isNotEmpty && s.personById(focus) == null) focus = '';
+    final focusPlan = focus.isEmpty ? null : s.planOf(focus);
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.tabOverview),
@@ -29,6 +42,18 @@ class OverviewPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
+          if (s.persons.length > 1 || s.profiles.isNotEmpty) ...[
+            _ProfileBar(
+              snapshot: s,
+              selected: focus,
+              onSelected: (id) => setState(() => _focus = id),
+            ),
+            const SizedBox(height: 8),
+          ],
+          if (focusPlan != null) ...[
+            _PersonCard(snapshot: s, plan: focusPlan),
+            const SizedBox(height: 12),
+          ],
           _SummaryCard(snapshot: s),
           const SizedBox(height: 12),
           if (s.items.isEmpty)
@@ -63,6 +88,128 @@ class OverviewPage extends StatelessWidget {
               onOpen: () => scope.openTab(AppTab.insights),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// „Für wen?“ — Haushalt oder eine Person (mit Profilfarbe).
+class _ProfileBar extends StatelessWidget {
+  const _ProfileBar({
+    required this.snapshot,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final BudgetSnapshot snapshot;
+  final String selected;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Text(
+              l10n.overviewForWhom,
+              style: const TextStyle(color: AppColors.muted),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ChoiceChip(
+              avatar: const Icon(Icons.home_outlined, size: 18),
+              label: Text(l10n.overviewHousehold),
+              selected: selected.isEmpty,
+              onSelected: (_) => onSelected(''),
+            ),
+          ),
+          for (final p in snapshot.persons)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: ChoiceChip(
+                avatar: ProfileAvatar(
+                  name: p.name,
+                  colorIndex:
+                      snapshot.profileById(p.profileId)?.colorIndex ??
+                      p.colorIndex,
+                  radius: 10,
+                ),
+                label: Text(
+                  p.id == snapshot.ownPerson?.id
+                      ? '${p.name} (${l10n.profilesMe})'
+                      : p.name,
+                ),
+                selected: selected == p.id,
+                onSelected: (_) => onSelected(p.id),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sicht einer Person: Netto, eigene Überweisungen, frei verfügbar, Ausgleich.
+class _PersonCard extends StatelessWidget {
+  const _PersonCard({required this.snapshot, required this.plan});
+
+  final BudgetSnapshot snapshot;
+  final PersonPlan plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final paid = plan.transfers.fold(0.0, (s, t) => s + t.monthly);
+    return PaddedCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              ProfileAvatar(
+                name: plan.person.name,
+                colorIndex:
+                    snapshot.profileById(plan.person.profileId)?.colorIndex ??
+                    plan.person.colorIndex,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  l10n.overviewPersonTitle(plan.person.name),
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _Line(label: l10n.overviewPersonIncome, monthly: plan.income),
+          _Line(label: l10n.overviewPersonPays, monthly: -paid),
+          const Divider(),
+          _Line(label: l10n.overviewPersonFree, monthly: plan.remainder),
+          for (final st in snapshot.settlements)
+            if (st.from.id == plan.person.id)
+              Text(
+                l10n.overviewPersonPaysTo(
+                  st.to.name,
+                  Money.format(st.monthly.round()),
+                ),
+                style: const TextStyle(color: AppColors.muted),
+              )
+            else if (st.to.id == plan.person.id)
+              Text(
+                l10n.overviewPersonGetsFrom(
+                  st.from.name,
+                  Money.format(st.monthly.round()),
+                ),
+                style: const TextStyle(color: AppColors.muted),
+              ),
         ],
       ),
     );

@@ -112,9 +112,19 @@ versionCode).
 ## Privacy
 
 - Daten nur in der verschlüsselten SQLite-Datei der App-Sandbox
-- **Keine INTERNET-Berechtigung** im Release (Handy und Uhr, CI prüft
-  das), kein Google-Backup, kein Gerätetransfer; Umzug nur per
-  passwortgeschützter Sicherung
+- **INTERNET nur für den optionalen Familienserver** (selbst gehosteter
+  [Mai Hub](https://github.com/mai-space/app-hub)): Verbindungen nur zur
+  eingetragenen Adresse, nur HTTPS, Inhalte Ende-zu-Ende verschlüsselt
+  (der Server sieht nichts Lesbares). Ohne Server kein Netzverkehr. Die
+  Uhr-App hat kein INTERNET (CI prüft das). Kein Google-Backup, kein
+  Gerätetransfer; Umzug per passwortgeschützter Sicherung oder über den
+  Familienserver
+- **Profile** („Für wen?“) gemeinsam mit den anderen Mai-Apps; Personen im
+  Budget lassen sich mit Profilen verknüpfen
+- **KI optional** über das Gateway des Familienservers (Standard aus,
+  vorher Hinweis): Bereich vorschlagen, Monatsrückblick in Worten. Gesendet
+  werden nur Summen je Bereich bzw. die Postenbezeichnung – keine Namen,
+  Notizen oder Vertragsnummern; der Server speichert nichts
 - Uhr: Nur wenn die Budget-App auf einer gekoppelten Wear-OS-Uhr
   installiert ist, geht der Widget-Stand über die Wearable Data Layer der
   Google-Play-Dienste dorthin (ohne Uhr-App wird er dort gelöscht)

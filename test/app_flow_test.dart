@@ -109,6 +109,73 @@ void main() {
     await disposeApp(tester);
   });
 
+  testWidgets('profiles: for whom, profile page and family server setup', (
+    tester,
+  ) async {
+    useTallPhone(tester);
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.pumpWidget(MaiBudgetApp(database: db));
+    await settle(tester);
+    await settle(tester);
+    expect(find.text('Dein Budget bleibt bei dir'), findsOneWidget);
+    await tester.dragUntilVisible(
+      find.text('Schon ein Familienserver? Verbinden'),
+      find.byType(ListView),
+      const Offset(0, -200),
+    );
+    expect(find.text('Schon ein Familienserver? Verbinden'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Weiter'));
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name'), 'Alex');
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Netto pro Monat'),
+      '3000',
+    );
+    await tapAndSettle(tester, find.text('Person hinzufügen'));
+    await tester.enterText(find.widgetWithText(TextFormField, 'Name').last, 'Sam');
+    await tapAndSettle(tester, find.text("Los geht's"));
+
+    // „Für wen?“: standardmäßig ich (Alex), umschaltbar auf den Haushalt.
+    expect(find.text('Für wen?'), findsOneWidget);
+    expect(find.text('Für Alex'), findsOneWidget);
+    expect(find.text('Bleibt übrig'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Haushalt'));
+    expect(find.text('Für Alex'), findsNothing);
+    await tapAndSettle(tester, find.text('Sam'));
+    expect(find.text('Für Sam'), findsOneWidget);
+
+    // Profilseite: Alex ist „Ich“ und mit der Person verknüpft.
+    await tapAndSettle(tester, find.text('Mehr'));
+    await tapAndSettle(tester, find.text('Profile'));
+    expect(find.textContaining('Ich · Erwachsen'), findsOneWidget);
+    expect(find.textContaining('Im Budget: Alex'), findsOneWidget);
+    await tapAndSettle(tester, find.byType(BackButton));
+
+    // Familienserver: aus, ohne Netz; unverschlüsselte Adresse abgelehnt.
+    expect(find.text('Aus – alles bleibt auf diesem Gerät'), findsOneWidget);
+    final hubTile = find.text('Aus – alles bleibt auf diesem Gerät');
+    await tester.drag(
+      find.byType(Scrollable).first,
+      const Offset(0, 300),
+      warnIfMissed: false,
+    );
+    await settle(tester);
+    await tester.tap(hubTile);
+    await settle(tester);
+    await tapAndSettle(tester, find.text('Neues Konto auf dem Server'));
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Serveradresse'),
+      'http://192.168.1.20:8080',
+    );
+    await tester.enterText(find.widgetWithText(TextField, 'Benutzername'), 'alex');
+    await tapAndSettle(tester, find.text('Verbinden'));
+    expect(
+      find.text('Nur verschlüsselte Verbindungen (https://) sind erlaubt.'),
+      findsOneWidget,
+    );
+    await disposeApp(tester);
+  });
+
   testWidgets('English device: onboarding in English', (tester) async {
     useTallPhone(tester);
     AppLocale.update(AppLocale.english);

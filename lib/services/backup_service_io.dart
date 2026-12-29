@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite;
 
 import '../data/app_database.dart';
+import '../data/hub_triggers.dart';
 import '../l10n/l10n.dart';
 
 export 'package:mai_backup_format/mai_backup_format.dart'
@@ -55,6 +56,9 @@ class BackupService {
       await _db.customStatement('ATTACH DATABASE ? AS snap', [snapshot]);
       try {
         await _db.customStatement("PRAGMA snap.rekey = ''");
+        // Anmeldung am Familienserver (private Schlüssel) nie in Sicherungen.
+        await _db.customStatement('DELETE FROM snap.hub_config');
+        await _db.customStatement('DELETE FROM snap.hub_space_state');
       } finally {
         await _db.customStatement('DETACH DATABASE snap');
       }
@@ -130,7 +134,10 @@ class BackupService {
   }
 
   Future<void> _replaceData(String restorePath) async {
-    final tables = _db.allTables.toList();
+    // Anmeldung und Abhol-Stand bleiben die des Geräts.
+    final tables = _db.allTables
+        .where((t) => !_localOnly.contains(t.actualTableName))
+        .toList();
     // KEY '': Sicherungs-DB ist unverschlüsselt (sonst gälte der Geräteschlüssel).
     await _db.customStatement("ATTACH DATABASE ? AS bk KEY ''", [
       restorePath,
@@ -151,12 +158,22 @@ class BackupService {
         await _db.customStatement(
           'INSERT OR IGNORE INTO app_settings (id) VALUES (1)',
         );
+        // Wiederhergestellter Stand gilt als neueste Änderung und wird beim
+        // nächsten Abgleich vollständig hochgeladen.
+        for (final t in hubSyncedTables) {
+          await _db.customStatement(
+            'UPDATE "$t" SET hub_rev = 0, hub_dirty = 1, hub_hlc = -1',
+          );
+        }
+        await _db.customStatement('DELETE FROM hub_space_state');
       });
     } finally {
       await _db.customStatement('DETACH DATABASE bk');
     }
     _db.markTablesUpdated(tables);
   }
+
+  static const _localOnly = {'hub_config', 'hub_space_state'};
 
   Future<Directory> _workDir() async {
     final dir = Directory(

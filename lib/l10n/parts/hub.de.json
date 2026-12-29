@@ -1,0 +1,101 @@
+{
+  "settingsHubSection": "Familienserver",
+  "hubTitle": "Familienserver",
+  "hubOffSummary": "Aus – alles bleibt auf diesem Gerät",
+  "hubIntro": "Optional: Mit eurem eigenen Mai Hub teilt ihr das Budget zwischen euren Geräten und mit der Familie. Alles wird auf dem Gerät verschlüsselt – der Server sieht nur unlesbare Daten. Ohne Server funktioniert die App wie bisher.",
+  "hubNewAccount": "Neues Konto auf dem Server",
+  "hubNewAccountHint": "Als erster Nutzer mit dem Einrichtungscode aus dem Server-Protokoll",
+  "hubJoinInvite": "Mit Einladung beitreten",
+  "hubJoinInviteHint": "Link aus dem Einladungs-QR eines Familienmitglieds",
+  "hubLinkApp": "Mit anderer Mai-App koppeln",
+  "hubLinkAppHint": "Kopplungs-Link aus einer Mai-App, die schon verbunden ist",
+  "hubRecover": "Konto wiederherstellen",
+  "hubRecoverHint": "Mit dem Wiederherstellungsschlüssel",
+  "hubServer": "Serveradresse",
+  "hubHandle": "Benutzername",
+  "hubSetupCode": "Einrichtungscode (nur erster Nutzer)",
+  "hubInviteLink": "Einladungs-Link",
+  "hubDeviceLink": "Kopplungs-Link",
+  "hubRecoveryKey": "Wiederherstellungsschlüssel",
+  "hubConnect": "Verbinden",
+  "hubErrInsecure": "Nur verschlüsselte Verbindungen (https://) sind erlaubt.",
+  "hubErrUnreachable": "Server nicht erreichbar. Bitte Adresse und Netz prüfen.",
+  "hubErrIncompatible": "Dieser Server spricht ein anderes Protokoll.",
+  "hubErrRejected": "Der Server hat abgelehnt: {detail}",
+  "@hubErrRejected": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "hubErrInvalidLink": "Der Link ist ungültig oder abgelaufen.",
+  "hubErrIdentity": "Der Sicherheitscode der Einladung passt zu keinem Familienmitglied. Bitte nicht fortfahren und eine neue Einladung erstellen lassen.",
+  "hubStatusIdle": "Abgeglichen {time}",
+  "@hubStatusIdle": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hubStatusNever": "Noch nicht abgeglichen",
+  "hubStatusSyncing": "Gleiche ab …",
+  "hubStatusWaiting": "Warte auf Freigabe durch ein Familienmitglied. Sobald jemand aus der Familie die App öffnet, geht es weiter.",
+  "hubStatusOffline": "Server gerade nicht erreichbar – Änderungen bleiben gespeichert und werden später abgeglichen.",
+  "hubStatusError": "Fehler beim Abgleich: {detail}",
+  "@hubStatusError": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "hubStatusIdentity": "Achtung: Die Identität eines Familienmitglieds hat sich geändert. Der Abgleich mit dieser Person ist angehalten.",
+  "hubSyncNow": "Jetzt abgleichen",
+  "hubAccount": "Konto",
+  "hubFingerprint": "Dein Sicherheitscode",
+  "hubFingerprintHint": "Vergleicht diesen Code beim Einladen, damit sich niemand dazwischenschaltet.",
+  "hubFamily": "Familie",
+  "hubNoFamily": "Noch keine Familie. Gründe eine oder tritt per Einladung bei.",
+  "hubCreateFamily": "Familie gründen",
+  "hubFamilyName": "Familienname",
+  "hubFamilyMembers": "{count, plural, =1{1 Mitglied} other{{count} Mitglieder}}",
+  "@hubFamilyMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubInvite": "Familienmitglied einladen",
+  "hubInviteText": "Lass den QR-Code scannen oder schick den Link. Gültig 72 Stunden, einmal nutzbar. Sicherheitscode zum Vergleichen: {fp}",
+  "@hubInviteText": {
+    "placeholders": {
+      "fp": {
+        "type": "String"
+      }
+    }
+  },
+  "hubAcceptInvite": "Einladung annehmen",
+  "hubShareBudget": "Budget mit der Familie teilen",
+  "hubShareBudgetHint": "Aus: nur zwischen deinen eigenen Geräten.",
+  "hubPairDevice": "Weiteres Gerät oder Mai-App koppeln",
+  "hubPairText": "Diesen Link in der anderen Mai-App oder auf dem anderen Gerät einfügen. Er gibt Zugang zu deinem Konto – nur selbst verwenden. Nur kurz gültig.",
+  "hubRecoverySetup": "Wiederherstellungsschlüssel erstellen",
+  "hubRecoveryText": "Schreib diesen Schlüssel auf und bewahre ihn sicher auf. Ohne ihn sind die Daten auf dem Server verloren, wenn alle Geräte verloren gehen.",
+  "hubDisconnect": "Vom Server trennen",
+  "hubDisconnectText": "Die Anmeldung wird auf diesem Gerät gelöscht. Deine Daten bleiben hier erhalten; auf dem Server bleiben sie verschlüsselt liegen.",
+  "hubCopy": "Kopieren",
+  "hubCopied": "In die Zwischenablage kopiert",
+  "hubShare": "Teilen",
+  "hubAiSection": "KI (optional)",
+  "hubAiSwitch": "KI über den Familienserver",
+  "hubAiHint": "Vorschläge für Bereiche und ein Monatsrückblick in Worten. Standard: aus.",
+  "hubAiConsentTitle": "KI einschalten?",
+  "hubAiConsentText": "Für KI-Funktionen geht die jeweilige Anfrage im Klartext an euren Familienserver und dessen Sprachmodell (z. B. Gemma). Dort wird nichts gespeichert. Gesendet wird nur das Nötigste – keine Namen, Notizen oder Vertragsnummern. Anfragen gibt es nur, wenn du sie antippst.",
+  "hubAiFamily": "KI für Budget in der Familie freigeben",
+  "hubAiFamilyHint": "Nur für Admins der Familie.",
+  "hubAiUnavailable": "KI ist auf dem Server nicht aktiv oder für Budget nicht freigegeben.",
+  "onboardingHubJoin": "Schon ein Familienserver? Verbinden"
+}

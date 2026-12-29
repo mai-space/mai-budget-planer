@@ -58,4 +58,53 @@ void main() {
     final settings = await db.select(db.appSettings).getSingle();
     expect(settings.ruleNeeds, 50);
   });
+
+  test('v1 → v2 adds profiles and sync columns, keeps data', () async {
+    final db = AppDatabase(NativeDatabase.memory(setup: (raw) {
+      final sql = File('test/migrations/v1.sql').readAsStringSync();
+      for (final statement in sql.split('---')) {
+        final body = statement
+            .split('\n')
+            .where((l) => !l.startsWith('--'))
+            .join('\n')
+            .trim();
+        if (body.isNotEmpty) raw.execute(body);
+      }
+      raw.execute(
+        "INSERT INTO persons (id, name, created_at, updated_at) "
+        "VALUES ('p1', 'Alex', 0, 0)",
+      );
+      raw.execute(
+        "INSERT INTO categories (id, name, bucket, created_at, updated_at) "
+        "VALUES ('c1', 'Wohnen', 0, 0, 0)",
+      );
+      raw.execute(
+        "INSERT INTO budget_items (id, category_id, label, amount_cents, "
+        "created_at, updated_at) VALUES ('i1', 'c1', 'Miete', 90000, 0, 0)",
+      );
+      raw.execute('INSERT INTO app_settings (id, rule_needs) VALUES (1, 60)');
+      raw.execute('PRAGMA user_version = 1');
+    }));
+    addTearDown(db.close);
+    final person = await db.select(db.persons).getSingle();
+    expect(person.name, 'Alex');
+    expect(person.profileId, isNull);
+    // Bestand gilt als ausstehend und wird beim ersten Verbinden hochgeladen.
+    expect(person.hubDirty, isTrue);
+    expect(person.hubHlc, -1);
+    final item = await db.select(db.budgetItems).getSingle();
+    expect((item.label, item.amountCents, item.hubRev), ('Miete', 90000, 0));
+    expect((await db.select(db.appSettings).getSingle()).ruleNeeds, 60);
+    expect(await db.select(db.profiles).get(), isEmpty);
+    expect((await db.select(db.hubConfig).getSingle()).account, isNull);
+    // Trigger greifen auch nach der Migration.
+    await db.customStatement(
+      "UPDATE budget_items SET hub_hlc = 5, hub_dirty = 0 WHERE id = 'i1'",
+    );
+    await db.customStatement(
+      "UPDATE budget_items SET label = 'Kaltmiete' WHERE id = 'i1'",
+    );
+    final touched = await db.select(db.budgetItems).getSingle();
+    expect((touched.hubHlc, touched.hubDirty), (-1, true));
+  });
 }

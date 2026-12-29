@@ -7,8 +7,11 @@ import '../../data/database_provider.dart';
 import '../../data/item_catalog.dart';
 import '../../data/repositories/budget_repository.dart';
 import '../../domain/budget.dart';
+import '../../domain/budget_ai.dart';
 import '../../domain/money.dart';
 import '../../l10n/l10n.dart';
+import '../../sync/hub_scope.dart';
+import '../../sync/hub_service.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 
@@ -176,6 +179,43 @@ class _ItemFormPageState extends State<ItemFormPage> {
     setState(() {});
   }
 
+  bool _aiBusy = false;
+
+  /// KI des Familienservers schlägt Bereich und Topf vor (nur auf Tippen).
+  Future<void> _suggestCategory(HubService hub) async {
+    final label = _label.text.trim();
+    if (label.isEmpty) return;
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _aiBusy = true);
+    String message;
+    try {
+      final raw = await hub.aiChat(
+        BudgetAi.categoryMessages(
+          label: label,
+          provider: _provider.text,
+          categories: _s.categories,
+        ),
+        format: BudgetAi.categorySchema,
+        temperature: 0.1,
+      );
+      final suggestion = BudgetAi.parseCategory(raw, _s.categories);
+      if (suggestion == null) {
+        message = l10n.aiNoSuggestion;
+      } else {
+        _categoryId = suggestion.category.id;
+        _bucket = suggestion.bucket;
+        message = l10n.aiSuggestionApplied(suggestion.category.name);
+      }
+    } catch (e) {
+      debugPrint('KI-Vorschlag fehlgeschlagen: $e');
+      message = l10n.aiFailed;
+    }
+    if (!mounted) return;
+    setState(() => _aiBusy = false);
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
   Future<void> _save() async {
     if (!_form.currentState!.validate() || _categoryId == null) return;
     setState(() => _saving = true);
@@ -296,6 +336,22 @@ class _ItemFormPageState extends State<ItemFormPage> {
               ],
               onChanged: (v) => setState(() => _categoryId = v),
             ),
+            if (HubScope.maybeOf(context) case final hub? when hub.aiEnabled)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _aiBusy ? null : () => _suggestCategory(hub),
+                  icon: _aiBusy
+                      ? const SizedBox.square(
+                          dimension: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.auto_awesome_outlined),
+                  label: Text(
+                    _aiBusy ? l10n.aiThinking : l10n.aiSuggestCategory,
+                  ),
+                ),
+              ),
             gap,
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,

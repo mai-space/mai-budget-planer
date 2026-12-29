@@ -24,6 +24,7 @@ class BudgetRepository {
         _db.categories,
         _db.budgetItems,
         _db.appSettings,
+        _db.profiles,
       ]),
     );
     late StreamController<BudgetSnapshot> controller;
@@ -86,7 +87,13 @@ class BudgetRepository {
     final settings = await (_db.select(
       _db.appSettings,
     )..where((t) => t.id.equals(1))).getSingle();
+    final profiles =
+        await (_db.select(_db.profiles)
+              ..where((t) => t.archivedAt.isNull())
+              ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+            .get();
     return BudgetSnapshot(
+      profiles: profiles,
       persons: persons,
       incomes: incomes,
       accounts: accounts,

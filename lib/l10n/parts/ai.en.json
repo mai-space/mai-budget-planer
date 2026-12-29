@@ -1,0 +1,17 @@
+{
+  "aiSuggestCategory": "Suggest area",
+  "aiThinking": "AI is thinking … this may take a while.",
+  "aiSuggestionApplied": "Suggestion applied: {name}",
+  "@aiSuggestionApplied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiNoSuggestion": "No fitting suggestion.",
+  "aiFailed": "AI request failed.",
+  "aiReviewTitle": "Monthly review (AI)",
+  "aiReviewButton": "Create review",
+  "aiReviewHint": "A short assessment of your budget in words – by your family server's language model. Only totals per area are sent, no names."
+}

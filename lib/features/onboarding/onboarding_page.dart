@@ -5,6 +5,7 @@ import '../../data/repositories/household_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../domain/money.dart';
 import '../../l10n/l10n.dart';
+import '../hub/hub_page.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/common.dart';
@@ -104,6 +105,15 @@ class _OnboardingPageState extends State<OnboardingPage> {
         FilledButton(
           onPressed: () => setState(() => _step = 1),
           child: Text(l10n.commonContinue),
+        ),
+        const SizedBox(height: 8),
+        // Zweites Gerät / Familienmitglied: Daten vom Familienserver holen.
+        TextButton.icon(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const HubPage()),
+          ),
+          icon: const Icon(Icons.cloud_sync_outlined),
+          label: Text(l10n.onboardingHubJoin),
         ),
       ],
     );

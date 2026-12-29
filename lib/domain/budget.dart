@@ -105,7 +105,9 @@ class BudgetSnapshot {
     required List<Category> categories,
     required List<BudgetItem> items,
     required this.settings,
+    List<Profile> profiles = const [],
   }) : persons = List.unmodifiable(persons),
+       profiles = List.unmodifiable(profiles),
        incomes = List.unmodifiable(incomes),
        accounts = List.unmodifiable(accounts),
        categories = List.unmodifiable(categories),
@@ -120,6 +122,9 @@ class BudgetSnapshot {
   final List<BudgetItem> items;
   final AppSetting settings;
 
+  /// Nutzerprofile (gemeinsam mit den anderen Mai-Apps).
+  final List<Profile> profiles;
+
   final Map<String, Category> _categoryById;
   final Map<String, Account> _accountById;
 
@@ -132,6 +137,35 @@ class BudgetSnapshot {
     if (id == null) return null;
     for (final p in persons) {
       if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  Profile? profileById(String? id) {
+    if (id == null) return null;
+    for (final p in profiles) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  /// Eigenes Profil auf diesem Gerät.
+  Profile? get ownProfile => profileById(settings.activeProfileId);
+
+  /// Person, die mit meinem Profil verknüpft ist („ich“ im Budget).
+  Person? get ownPerson {
+    final id = settings.activeProfileId;
+    if (id == null) return null;
+    for (final p in persons) {
+      if (p.profileId == id) return p;
+    }
+    return null;
+  }
+
+  /// Plan einer Person (Einkommensverteiler).
+  PersonPlan? planOf(String personId) {
+    for (final p in plans) {
+      if (p.person.id == personId) return p;
     }
     return null;
   }

@@ -1,0 +1,17 @@
+{
+  "aiSuggestCategory": "Bereich vorschlagen",
+  "aiThinking": "KI denkt nach … das kann etwas dauern.",
+  "aiSuggestionApplied": "Vorschlag übernommen: {name}",
+  "@aiSuggestionApplied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiNoSuggestion": "Kein passender Vorschlag.",
+  "aiFailed": "KI-Anfrage fehlgeschlagen.",
+  "aiReviewTitle": "Monatsrückblick (KI)",
+  "aiReviewButton": "Rückblick erstellen",
+  "aiReviewHint": "Eine kurze Einschätzung deines Budgets in Worten – vom Sprachmodell eures Familienservers. Gesendet werden nur Summen je Bereich, keine Namen."
+}

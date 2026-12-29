@@ -10,6 +10,33 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get aiSuggestCategory => 'Bereich vorschlagen';
+
+  @override
+  String get aiThinking => 'KI denkt nach … das kann etwas dauern.';
+
+  @override
+  String aiSuggestionApplied(String name) {
+    return 'Vorschlag übernommen: $name';
+  }
+
+  @override
+  String get aiNoSuggestion => 'Kein passender Vorschlag.';
+
+  @override
+  String get aiFailed => 'KI-Anfrage fehlgeschlagen.';
+
+  @override
+  String get aiReviewTitle => 'Monatsrückblick (KI)';
+
+  @override
+  String get aiReviewButton => 'Rückblick erstellen';
+
+  @override
+  String get aiReviewHint =>
+      'Eine kurze Einschätzung deines Budgets in Worten – vom Sprachmodell eures Familienservers. Gesendet werden nur Summen je Bereich, keine Namen.';
+
+  @override
   String get catHousing => 'Wohnen';
 
   @override
@@ -203,6 +230,233 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get distributionProjectionHint =>
       'Hochrechnung mit monatlicher Verzinsung, ohne Steuern. Startwert = eingetragener Kontostand.';
+
+  @override
+  String get settingsHubSection => 'Familienserver';
+
+  @override
+  String get hubTitle => 'Familienserver';
+
+  @override
+  String get hubOffSummary => 'Aus – alles bleibt auf diesem Gerät';
+
+  @override
+  String get hubIntro =>
+      'Optional: Mit eurem eigenen Mai Hub teilt ihr das Budget zwischen euren Geräten und mit der Familie. Alles wird auf dem Gerät verschlüsselt – der Server sieht nur unlesbare Daten. Ohne Server funktioniert die App wie bisher.';
+
+  @override
+  String get hubNewAccount => 'Neues Konto auf dem Server';
+
+  @override
+  String get hubNewAccountHint =>
+      'Als erster Nutzer mit dem Einrichtungscode aus dem Server-Protokoll';
+
+  @override
+  String get hubJoinInvite => 'Mit Einladung beitreten';
+
+  @override
+  String get hubJoinInviteHint =>
+      'Link aus dem Einladungs-QR eines Familienmitglieds';
+
+  @override
+  String get hubLinkApp => 'Mit anderer Mai-App koppeln';
+
+  @override
+  String get hubLinkAppHint =>
+      'Kopplungs-Link aus einer Mai-App, die schon verbunden ist';
+
+  @override
+  String get hubRecover => 'Konto wiederherstellen';
+
+  @override
+  String get hubRecoverHint => 'Mit dem Wiederherstellungsschlüssel';
+
+  @override
+  String get hubServer => 'Serveradresse';
+
+  @override
+  String get hubHandle => 'Benutzername';
+
+  @override
+  String get hubSetupCode => 'Einrichtungscode (nur erster Nutzer)';
+
+  @override
+  String get hubInviteLink => 'Einladungs-Link';
+
+  @override
+  String get hubDeviceLink => 'Kopplungs-Link';
+
+  @override
+  String get hubRecoveryKey => 'Wiederherstellungsschlüssel';
+
+  @override
+  String get hubConnect => 'Verbinden';
+
+  @override
+  String get hubErrInsecure =>
+      'Nur verschlüsselte Verbindungen (https://) sind erlaubt.';
+
+  @override
+  String get hubErrUnreachable =>
+      'Server nicht erreichbar. Bitte Adresse und Netz prüfen.';
+
+  @override
+  String get hubErrIncompatible =>
+      'Dieser Server spricht ein anderes Protokoll.';
+
+  @override
+  String hubErrRejected(String detail) {
+    return 'Der Server hat abgelehnt: $detail';
+  }
+
+  @override
+  String get hubErrInvalidLink => 'Der Link ist ungültig oder abgelaufen.';
+
+  @override
+  String get hubErrIdentity =>
+      'Der Sicherheitscode der Einladung passt zu keinem Familienmitglied. Bitte nicht fortfahren und eine neue Einladung erstellen lassen.';
+
+  @override
+  String hubStatusIdle(String time) {
+    return 'Abgeglichen $time';
+  }
+
+  @override
+  String get hubStatusNever => 'Noch nicht abgeglichen';
+
+  @override
+  String get hubStatusSyncing => 'Gleiche ab …';
+
+  @override
+  String get hubStatusWaiting =>
+      'Warte auf Freigabe durch ein Familienmitglied. Sobald jemand aus der Familie die App öffnet, geht es weiter.';
+
+  @override
+  String get hubStatusOffline =>
+      'Server gerade nicht erreichbar – Änderungen bleiben gespeichert und werden später abgeglichen.';
+
+  @override
+  String hubStatusError(String detail) {
+    return 'Fehler beim Abgleich: $detail';
+  }
+
+  @override
+  String get hubStatusIdentity =>
+      'Achtung: Die Identität eines Familienmitglieds hat sich geändert. Der Abgleich mit dieser Person ist angehalten.';
+
+  @override
+  String get hubSyncNow => 'Jetzt abgleichen';
+
+  @override
+  String get hubAccount => 'Konto';
+
+  @override
+  String get hubFingerprint => 'Dein Sicherheitscode';
+
+  @override
+  String get hubFingerprintHint =>
+      'Vergleicht diesen Code beim Einladen, damit sich niemand dazwischenschaltet.';
+
+  @override
+  String get hubFamily => 'Familie';
+
+  @override
+  String get hubNoFamily =>
+      'Noch keine Familie. Gründe eine oder tritt per Einladung bei.';
+
+  @override
+  String get hubCreateFamily => 'Familie gründen';
+
+  @override
+  String get hubFamilyName => 'Familienname';
+
+  @override
+  String hubFamilyMembers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Mitglieder',
+      one: '1 Mitglied',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hubInvite => 'Familienmitglied einladen';
+
+  @override
+  String hubInviteText(String fp) {
+    return 'Lass den QR-Code scannen oder schick den Link. Gültig 72 Stunden, einmal nutzbar. Sicherheitscode zum Vergleichen: $fp';
+  }
+
+  @override
+  String get hubAcceptInvite => 'Einladung annehmen';
+
+  @override
+  String get hubShareBudget => 'Budget mit der Familie teilen';
+
+  @override
+  String get hubShareBudgetHint => 'Aus: nur zwischen deinen eigenen Geräten.';
+
+  @override
+  String get hubPairDevice => 'Weiteres Gerät oder Mai-App koppeln';
+
+  @override
+  String get hubPairText =>
+      'Diesen Link in der anderen Mai-App oder auf dem anderen Gerät einfügen. Er gibt Zugang zu deinem Konto – nur selbst verwenden. Nur kurz gültig.';
+
+  @override
+  String get hubRecoverySetup => 'Wiederherstellungsschlüssel erstellen';
+
+  @override
+  String get hubRecoveryText =>
+      'Schreib diesen Schlüssel auf und bewahre ihn sicher auf. Ohne ihn sind die Daten auf dem Server verloren, wenn alle Geräte verloren gehen.';
+
+  @override
+  String get hubDisconnect => 'Vom Server trennen';
+
+  @override
+  String get hubDisconnectText =>
+      'Die Anmeldung wird auf diesem Gerät gelöscht. Deine Daten bleiben hier erhalten; auf dem Server bleiben sie verschlüsselt liegen.';
+
+  @override
+  String get hubCopy => 'Kopieren';
+
+  @override
+  String get hubCopied => 'In die Zwischenablage kopiert';
+
+  @override
+  String get hubShare => 'Teilen';
+
+  @override
+  String get hubAiSection => 'KI (optional)';
+
+  @override
+  String get hubAiSwitch => 'KI über den Familienserver';
+
+  @override
+  String get hubAiHint =>
+      'Vorschläge für Bereiche und ein Monatsrückblick in Worten. Standard: aus.';
+
+  @override
+  String get hubAiConsentTitle => 'KI einschalten?';
+
+  @override
+  String get hubAiConsentText =>
+      'Für KI-Funktionen geht die jeweilige Anfrage im Klartext an euren Familienserver und dessen Sprachmodell (z. B. Gemma). Dort wird nichts gespeichert. Gesendet wird nur das Nötigste – keine Namen, Notizen oder Vertragsnummern. Anfragen gibt es nur, wenn du sie antippst.';
+
+  @override
+  String get hubAiFamily => 'KI für Budget in der Familie freigeben';
+
+  @override
+  String get hubAiFamilyHint => 'Nur für Admins der Familie.';
+
+  @override
+  String get hubAiUnavailable =>
+      'KI ist auf dem Server nicht aktiv oder für Budget nicht freigegeben.';
+
+  @override
+  String get onboardingHubJoin => 'Schon ein Familienserver? Verbinden';
 
   @override
   String get insightsEmptyTitle => 'Alles im grünen Bereich';
@@ -507,7 +761,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingPointEncrypted =>
-      'Alle Zahlen liegen verschlüsselt nur auf diesem Gerät. Kein Konto, kein Server.';
+      'Alle Zahlen liegen verschlüsselt auf diesem Gerät. Kein Konto nötig – teilen nur auf Wunsch über euren eigenen Familienserver, Ende-zu-Ende verschlüsselt.';
 
   @override
   String get onboardingPointOffline =>
@@ -639,6 +893,102 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get profilesTitle => 'Profile';
+
+  @override
+  String get profilesHint =>
+      'Profile gelten in allen Mai-Apps. Mit dem Familienserver sieht die ganze Familie dieselben Personen.';
+
+  @override
+  String get profilesAdd => 'Profil hinzufügen';
+
+  @override
+  String get profilesEdit => 'Profil bearbeiten';
+
+  @override
+  String get profilesName => 'Name';
+
+  @override
+  String get profilesMe => 'Ich';
+
+  @override
+  String get profilesSetMe => 'Das bin ich';
+
+  @override
+  String get profilesArchive => 'Profil entfernen';
+
+  @override
+  String get profilesArchiveText =>
+      'Das Profil verschwindet auch in den anderen Mai-Apps der Familie. Posten und Personen im Budget bleiben erhalten.';
+
+  @override
+  String get profileKindAdult => 'Erwachsen';
+
+  @override
+  String get profileKindChild => 'Kind';
+
+  @override
+  String get profileKindPet => 'Haustier';
+
+  @override
+  String profilesLinked(String name) {
+    return 'Im Budget: $name';
+  }
+
+  @override
+  String profilesSummary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Profile',
+      one: '1 Profil',
+      zero: 'Noch keine Profile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get householdLinkProfile => 'Profil verknüpfen';
+
+  @override
+  String get householdNoProfile => 'Kein Profil';
+
+  @override
+  String householdLinkedProfile(String name) {
+    return 'Profil: $name';
+  }
+
+  @override
+  String get overviewForWhom => 'Für wen?';
+
+  @override
+  String get overviewHousehold => 'Haushalt';
+
+  @override
+  String overviewPersonTitle(String name) {
+    return 'Für $name';
+  }
+
+  @override
+  String get overviewPersonIncome => 'Netto';
+
+  @override
+  String get overviewPersonPays => 'Überweist für Posten';
+
+  @override
+  String get overviewPersonFree => 'Bleibt übrig';
+
+  @override
+  String overviewPersonPaysTo(String name, String amount) {
+    return 'Ausgleich an $name: $amount';
+  }
+
+  @override
+  String overviewPersonGetsFrom(String name, String amount) {
+    return 'Ausgleich von $name: $amount';
+  }
+
+  @override
   String get settingsBudgetSection => 'Budget';
 
   @override
@@ -731,7 +1081,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsPrivacyText =>
-      'Alle Daten liegen verschlüsselt in der App auf diesem Gerät (SQLCipher-kompatibel, Schlüssel im Android-Keystore). Die App hat keine Internet-Berechtigung, nimmt nicht an Android-Backups teil und überträgt nichts. Daten verlassen das Gerät nur über eine Sicherung, die du selbst mit Passwort erstellst.';
+      'Alle Daten liegen verschlüsselt in der App auf diesem Gerät (SQLCipher-kompatibel, Schlüssel im Android-Keystore). Ohne eingetragenen Familienserver baut die App keine Verbindung auf und überträgt nichts. Mit Familienserver gehen die Daten Ende-zu-Ende verschlüsselt nur an eure eigene Adresse – der Server kann sie nicht lesen. Die App nimmt nicht an Android-Backups teil; Sicherungen erstellst du selbst mit Passwort.';
 
   @override
   String get settingsKeyUnavailableTitle => 'Schlüssel gerade nicht verfügbar';

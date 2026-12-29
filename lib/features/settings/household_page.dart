@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../data/app_database.dart';
 import '../../data/database_provider.dart';
 import '../../data/repositories/household_repository.dart';
+import '../../data/repositories/profile_repository.dart';
+import '../../widgets/profile_avatar.dart';
 import '../../domain/budget.dart';
 import '../../domain/money.dart';
 import '../../l10n/l10n.dart';
@@ -76,6 +78,39 @@ class _PersonCard extends StatelessWidget {
     ).renamePerson(person.id, name);
   }
 
+  /// Person einem Profil zuordnen („Für wen?“ in allen Mai-Apps).
+  Future<void> _linkProfile(BuildContext context) async {
+    final l10n = context.l10n;
+    final choice = await showDialog<(String?,)>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(l10n.householdLinkProfile),
+        children: [
+          for (final p in snapshot.profiles)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, (p.id,)),
+              child: Row(
+                children: [
+                  ProfileAvatar.profile(p, radius: 14),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(p.name)),
+                  if (p.id == person.profileId) const Icon(Icons.check),
+                ],
+              ),
+            ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, (null,)),
+            child: Text(l10n.householdNoProfile),
+          ),
+        ],
+      ),
+    );
+    if (choice == null || !context.mounted) return;
+    await ProfileRepository(
+      DatabaseScope.of(context),
+    ).linkPerson(person.id, choice.$1);
+  }
+
   Future<void> _archive(BuildContext context) async {
     final l10n = context.l10n;
     final ok = await showDialog<bool>(
@@ -124,16 +159,26 @@ class _PersonCard extends StatelessWidget {
                 ),
               ),
               subtitle: Text(
-                l10n.householdNet(Money.format(snapshot.incomeOf(person.id))),
+                [
+                  l10n.householdNet(Money.format(snapshot.incomeOf(person.id))),
+                  if (snapshot.profileById(person.profileId) case final p?)
+                    l10n.householdLinkedProfile(p.name),
+                ].join(' · '),
               ),
               trailing: PopupMenuButton<String>(
-                onSelected: (v) => v == 'rename'
-                    ? _rename(context)
-                    : _archive(context),
+                onSelected: (v) => switch (v) {
+                  'rename' => _rename(context),
+                  'profile' => _linkProfile(context),
+                  _ => _archive(context),
+                },
                 itemBuilder: (_) => [
                   PopupMenuItem(
                     value: 'rename',
                     child: Text(l10n.householdRename),
+                  ),
+                  PopupMenuItem(
+                    value: 'profile',
+                    child: Text(l10n.householdLinkProfile),
                   ),
                   if (snapshot.persons.length > 1)
                     PopupMenuItem(

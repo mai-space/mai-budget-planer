@@ -21,7 +21,7 @@
   "settingsLockUnlock": "Unlock",
   "settingsBackupSection": "Backup",
   "settingsPrivacySection": "Privacy",
-  "settingsPrivacyText": "All data is stored encrypted inside the app on this device (SQLCipher compatible, key in the Android Keystore). The app has no internet permission, is excluded from Android backups and sends nothing anywhere. Data only leaves the device via a password-protected backup you create yourself.",
+  "settingsPrivacyText": "All data is stored encrypted inside the app on this device (SQLCipher compatible, key in the Android Keystore). Without a family server the app opens no connection and sends nothing. With a family server, data goes end-to-end encrypted only to your own address – the server cannot read it. The app is excluded from Android backups; you create backups yourself with a password.",
   "settingsKeyUnavailableTitle": "Key temporarily unavailable",
   "settingsKeyUnavailableText": "The key for your encrypted data could not be read right now. Your data is unchanged — please try again in a moment.",
   "settingsUnreadableTitle": "Old data not readable",

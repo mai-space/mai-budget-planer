@@ -12,6 +12,8 @@ import 'features/onboarding/onboarding_page.dart';
 import 'l10n/l10n.dart';
 import 'services/app_lock.dart';
 import 'shell/app_shell.dart';
+import 'sync/hub_scope.dart';
+import 'sync/hub_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/app_lock_gate.dart';
 
@@ -52,7 +54,11 @@ Future<void> _start() async {
   )..attach();
   if (lockEnabled) await SecureWindow.setSecure(true);
 
-  runApp(MaiBudgetApp(database: database, appLock: appLock));
+  // Familienserver nur, wenn eingerichtet — sonst kein Netzverkehr.
+  final hub = HubService(database);
+  await hub.load();
+
+  runApp(MaiBudgetApp(database: database, appLock: appLock, hub: hub));
 
   if (databaseOpenStatus.value?.unreadableCopy != null) {
     WidgetsBinding.instance.addPostFrameCallback((_) => _showUnreadableData());
@@ -133,9 +139,17 @@ void _showUnreadableData() {
 }
 
 class MaiBudgetApp extends StatefulWidget {
-  const MaiBudgetApp({super.key, required this.database, this.appLock});
+  const MaiBudgetApp({
+    super.key,
+    required this.database,
+    this.appLock,
+    this.hub,
+  });
 
   final AppDatabase database;
+
+  /// Ohne Angabe: eigener Dienst (z. B. in Tests), ohne Anmeldung offline.
+  final HubService? hub;
 
   /// Ohne Angabe: Sperre aus (z. B. in Tests).
   final AppLockController? appLock;
@@ -149,9 +163,13 @@ class _MaiBudgetAppState extends State<MaiBudgetApp> {
       widget.appLock ??
       AppLockController(authenticator: DeviceLockAuthenticator());
 
+  late final HubService _hub =
+      widget.hub ?? (HubService(widget.database)..load());
+
   @override
   void dispose() {
     if (widget.appLock == null) _lock.dispose();
+    if (widget.hub == null) _hub.dispose();
     super.dispose();
   }
 
@@ -159,27 +177,30 @@ class _MaiBudgetAppState extends State<MaiBudgetApp> {
   Widget build(BuildContext context) {
     return DatabaseScope(
       database: widget.database,
-      child: AppLockScope(
-        controller: _lock,
-        child: MaterialApp(
-          navigatorKey: appNavigatorKey,
-          onGenerateTitle: (context) => context.l10n.appTitle,
-          debugShowCheckedModeBanner: false,
-          supportedLocales: AppLocale.supported,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          localeListResolutionCallback: (locales, _) {
-            final locale = AppLocale.resolve(locales ?? const []);
-            AppLocale.update(locale);
-            return locale;
-          },
-          theme: AppTheme.light(),
-          builder: (context, child) => AppLockGate(child: child!),
-          home: const _Home(),
+      child: HubScope(
+        hub: _hub,
+        child: AppLockScope(
+          controller: _lock,
+          child: MaterialApp(
+            navigatorKey: appNavigatorKey,
+            onGenerateTitle: (context) => context.l10n.appTitle,
+            debugShowCheckedModeBanner: false,
+            supportedLocales: AppLocale.supported,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            localeListResolutionCallback: (locales, _) {
+              final locale = AppLocale.resolve(locales ?? const []);
+              AppLocale.update(locale);
+              return locale;
+            },
+            theme: AppTheme.light(),
+            builder: (context, child) => AppLockGate(child: child!),
+            home: const _Home(),
+          ),
         ),
       ),
     );

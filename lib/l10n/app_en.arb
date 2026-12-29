@@ -1,5 +1,20 @@
 {
   "@@locale": "en",
+  "aiSuggestCategory": "Suggest area",
+  "aiThinking": "AI is thinking … this may take a while.",
+  "aiSuggestionApplied": "Suggestion applied: {name}",
+  "@aiSuggestionApplied": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiNoSuggestion": "No fitting suggestion.",
+  "aiFailed": "AI request failed.",
+  "aiReviewTitle": "Monthly review (AI)",
+  "aiReviewButton": "Create review",
+  "aiReviewHint": "A short assessment of your budget in words – by your family server's language model. Only totals per area are sent, no names.",
   "catHousing": "Housing",
   "catInsurance": "Insurance",
   "catMobility": "Transport",
@@ -61,6 +76,105 @@
   "distributionSavings": "Savings accounts in 12 months",
   "distributionProjection": "{deposit} per month · {rate} % interest · interest earned {interest}",
   "distributionProjectionHint": "Projection with monthly compounding, before tax. Start value = entered balance.",
+  "settingsHubSection": "Family server",
+  "hubTitle": "Family server",
+  "hubOffSummary": "Off – everything stays on this device",
+  "hubIntro": "Optional: with your own Mai Hub you share the budget across your devices and with your family. Everything is encrypted on the device – the server only sees unreadable data. Without a server the app works as before.",
+  "hubNewAccount": "New account on the server",
+  "hubNewAccountHint": "As the first user, with the setup code from the server log",
+  "hubJoinInvite": "Join with an invite",
+  "hubJoinInviteHint": "Link from a family member's invite QR code",
+  "hubLinkApp": "Pair with another Mai app",
+  "hubLinkAppHint": "Pairing link from a Mai app that is already connected",
+  "hubRecover": "Restore account",
+  "hubRecoverHint": "With the recovery key",
+  "hubServer": "Server address",
+  "hubHandle": "Username",
+  "hubSetupCode": "Setup code (first user only)",
+  "hubInviteLink": "Invite link",
+  "hubDeviceLink": "Pairing link",
+  "hubRecoveryKey": "Recovery key",
+  "hubConnect": "Connect",
+  "hubErrInsecure": "Only encrypted connections (https://) are allowed.",
+  "hubErrUnreachable": "Server not reachable. Please check the address and network.",
+  "hubErrIncompatible": "This server speaks a different protocol.",
+  "hubErrRejected": "The server declined: {detail}",
+  "@hubErrRejected": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "hubErrInvalidLink": "The link is invalid or has expired.",
+  "hubErrIdentity": "The invite's security code matches no family member. Please do not continue and ask for a new invite.",
+  "hubStatusIdle": "Synced {time}",
+  "@hubStatusIdle": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "hubStatusNever": "Not synced yet",
+  "hubStatusSyncing": "Syncing …",
+  "hubStatusWaiting": "Waiting for a family member to grant access. It continues as soon as someone in the family opens the app.",
+  "hubStatusOffline": "Server not reachable right now – changes are kept and synced later.",
+  "hubStatusError": "Sync error: {detail}",
+  "@hubStatusError": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "hubStatusIdentity": "Warning: a family member's identity has changed. Syncing with this person is paused.",
+  "hubSyncNow": "Sync now",
+  "hubAccount": "Account",
+  "hubFingerprint": "Your security code",
+  "hubFingerprintHint": "Compare this code when inviting so nobody can get in between.",
+  "hubFamily": "Family",
+  "hubNoFamily": "No family yet. Create one or join with an invite.",
+  "hubCreateFamily": "Create family",
+  "hubFamilyName": "Family name",
+  "hubFamilyMembers": "{count, plural, =1{1 member} other{{count} members}}",
+  "@hubFamilyMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hubInvite": "Invite family member",
+  "hubInviteText": "Have the QR code scanned or send the link. Valid for 72 hours, single use. Security code to compare: {fp}",
+  "@hubInviteText": {
+    "placeholders": {
+      "fp": {
+        "type": "String"
+      }
+    }
+  },
+  "hubAcceptInvite": "Accept invite",
+  "hubShareBudget": "Share budget with the family",
+  "hubShareBudgetHint": "Off: only between your own devices.",
+  "hubPairDevice": "Pair another device or Mai app",
+  "hubPairText": "Paste this link into the other Mai app or on the other device. It grants access to your account – use it only yourself. Valid for a short time only.",
+  "hubRecoverySetup": "Create recovery key",
+  "hubRecoveryText": "Write this key down and keep it safe. Without it the data on the server is lost if all devices are lost.",
+  "hubDisconnect": "Disconnect from server",
+  "hubDisconnectText": "The sign-in is deleted on this device. Your data stays here; on the server it stays encrypted.",
+  "hubCopy": "Copy",
+  "hubCopied": "Copied to clipboard",
+  "hubShare": "Share",
+  "hubAiSection": "AI (optional)",
+  "hubAiSwitch": "AI via the family server",
+  "hubAiHint": "Area suggestions and a monthly review in words. Default: off.",
+  "hubAiConsentTitle": "Turn on AI?",
+  "hubAiConsentText": "For AI features the request goes in plain text to your family server and its language model (e.g. Gemma). Nothing is stored there. Only what is needed is sent – no names, notes or contract numbers. Requests only happen when you tap them.",
+  "hubAiFamily": "Allow AI for Budget in the family",
+  "hubAiFamilyHint": "Family admins only.",
+  "hubAiUnavailable": "AI is not active on the server or not allowed for Budget.",
+  "onboardingHubJoin": "Already have a family server? Connect",
   "insightsEmptyTitle": "Looking good",
   "insightsEmptyText": "No suggestions right now. The more items you add, the better the tips get.",
   "insightsPotentialTitle": "Estimated savings potential",
@@ -133,7 +247,7 @@
   "itemsNotes": "Notes",
   "onboardingTitle": "Your budget stays with you",
   "onboardingSubtitle": "Income, fixed costs, subscriptions and savings goals in one place — for you alone or the whole household.",
-  "onboardingPointEncrypted": "All numbers are stored encrypted on this device only. No account, no server.",
+  "onboardingPointEncrypted": "All numbers are stored encrypted on this device. No account needed – share only if you want, via your own family server, end-to-end encrypted.",
   "onboardingPointOffline": "The app needs no internet and no bank connection — you enter your items yourself.",
   "onboardingPointDistribution": "The split view shows who transfers how much to which account and how to settle fairly.",
   "onboardingPointInsights": "Tips point out savings: duplicate subscriptions, payment frequency, interest, budget rule.",
@@ -164,6 +278,79 @@
   "overviewDueInMonths": "{months, plural, =1{Next month} other{In {months} months}}",
   "overviewInsights": "{count, plural, =1{1 tip for your budget} other{{count} tips for your budget}}",
   "overviewInsightsPotential": "Possible savings approx. {amount} per month",
+  "profilesTitle": "Profiles",
+  "profilesHint": "Profiles are shared by all Mai apps. With the family server, the whole family sees the same people.",
+  "profilesAdd": "Add profile",
+  "profilesEdit": "Edit profile",
+  "profilesName": "Name",
+  "profilesMe": "Me",
+  "profilesSetMe": "This is me",
+  "profilesArchive": "Remove profile",
+  "profilesArchiveText": "The profile also disappears from the family's other Mai apps. Items and people in the budget stay.",
+  "profileKindAdult": "Adult",
+  "profileKindChild": "Child",
+  "profileKindPet": "Pet",
+  "profilesLinked": "In the budget: {name}",
+  "@profilesLinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profilesSummary": "{count, plural, =0{No profiles yet} =1{1 profile} other{{count} profiles}}",
+  "@profilesSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "householdLinkProfile": "Link profile",
+  "householdNoProfile": "No profile",
+  "householdLinkedProfile": "Profile: {name}",
+  "@householdLinkedProfile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewForWhom": "For whom?",
+  "overviewHousehold": "Household",
+  "overviewPersonTitle": "For {name}",
+  "@overviewPersonTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewPersonIncome": "Net income",
+  "overviewPersonPays": "Transfers for items",
+  "overviewPersonFree": "Left over",
+  "overviewPersonPaysTo": "Pays {name}: {amount}",
+  "@overviewPersonPaysTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewPersonGetsFrom": "Gets from {name}: {amount}",
+  "@overviewPersonGetsFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "settingsBudgetSection": "Budget",
   "settingsHousehold": "Household & income",
   "settingsHouseholdSummary": "{count, plural, =1{1 person} other{{count} people}} · {income} net/month",
@@ -186,7 +373,7 @@
   "settingsLockUnlock": "Unlock",
   "settingsBackupSection": "Backup",
   "settingsPrivacySection": "Privacy",
-  "settingsPrivacyText": "All data is stored encrypted inside the app on this device (SQLCipher compatible, key in the Android Keystore). The app has no internet permission, is excluded from Android backups and sends nothing anywhere. Data only leaves the device via a password-protected backup you create yourself.",
+  "settingsPrivacyText": "All data is stored encrypted inside the app on this device (SQLCipher compatible, key in the Android Keystore). Without a family server the app opens no connection and sends nothing. With a family server, data goes end-to-end encrypted only to your own address – the server cannot read it. The app is excluded from Android backups; you create backups yourself with a password.",
   "settingsKeyUnavailableTitle": "Key temporarily unavailable",
   "settingsKeyUnavailableText": "The key for your encrypted data could not be read right now. Your data is unchanged — please try again in a moment.",
   "settingsUnreadableTitle": "Old data not readable",

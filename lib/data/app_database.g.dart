@@ -19,6 +19,53 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, Person> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _hubHlcMeta = const VerificationMeta('hubHlc');
+  @override
+  late final GeneratedColumn<int> hubHlc = GeneratedColumn<int>(
+    'hub_hlc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(-1),
+  );
+  static const VerificationMeta _hubRevMeta = const VerificationMeta('hubRev');
+  @override
+  late final GeneratedColumn<int> hubRev = GeneratedColumn<int>(
+    'hub_rev',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _hubDirtyMeta = const VerificationMeta(
+    'hubDirty',
+  );
+  @override
+  late final GeneratedColumn<bool> hubDirty = GeneratedColumn<bool>(
+    'hub_dirty',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hub_dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _hubNodeMeta = const VerificationMeta(
+    'hubNode',
+  );
+  @override
+  late final GeneratedColumn<String> hubNode = GeneratedColumn<String>(
+    'hub_node',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<String> id = GeneratedColumn<String>(
@@ -83,15 +130,31 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, Person> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     archivedAt,
+    hubHlc,
+    hubRev,
+    hubDirty,
+    hubNode,
     id,
     name,
     colorIndex,
     sortOrder,
     createdAt,
     updatedAt,
+    profileId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -109,6 +172,30 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, Person> {
       context.handle(
         _archivedAtMeta,
         archivedAt.isAcceptableOrUnknown(data['archived_at']!, _archivedAtMeta),
+      );
+    }
+    if (data.containsKey('hub_hlc')) {
+      context.handle(
+        _hubHlcMeta,
+        hubHlc.isAcceptableOrUnknown(data['hub_hlc']!, _hubHlcMeta),
+      );
+    }
+    if (data.containsKey('hub_rev')) {
+      context.handle(
+        _hubRevMeta,
+        hubRev.isAcceptableOrUnknown(data['hub_rev']!, _hubRevMeta),
+      );
+    }
+    if (data.containsKey('hub_dirty')) {
+      context.handle(
+        _hubDirtyMeta,
+        hubDirty.isAcceptableOrUnknown(data['hub_dirty']!, _hubDirtyMeta),
+      );
+    }
+    if (data.containsKey('hub_node')) {
+      context.handle(
+        _hubNodeMeta,
+        hubNode.isAcceptableOrUnknown(data['hub_node']!, _hubNodeMeta),
       );
     }
     if (data.containsKey('id')) {
@@ -152,6 +239,12 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, Person> {
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    }
     return context;
   }
 
@@ -164,6 +257,22 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, Person> {
       archivedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}archived_at'],
+      ),
+      hubHlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hub_hlc'],
+      ),
+      hubRev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hub_rev'],
+      ),
+      hubDirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hub_dirty'],
+      ),
+      hubNode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hub_node'],
       ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -189,6 +298,10 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, Person> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      ),
     );
   }
 
@@ -200,6 +313,18 @@ class $PersonsTable extends Persons with TableInfo<$PersonsTable, Person> {
 
 class Person extends DataClass implements Insertable<Person> {
   final DateTime? archivedAt;
+
+  /// Hybride Uhr der letzten Änderung; -1 = lokal geändert, noch ohne Stempel.
+  final int? hubHlc;
+
+  /// Zuletzt bekannte Server-Revision (`base_rev`), 0 = nie hochgeladen.
+  final int? hubRev;
+
+  /// Noch hochzuladen.
+  final bool? hubDirty;
+
+  /// Gerät der letzten Änderung (Gleichstand beim Zusammenführen).
+  final String? hubNode;
   final String id;
   final String name;
 
@@ -208,14 +333,22 @@ class Person extends DataClass implements Insertable<Person> {
   final int sortOrder;
   final DateTime createdAt;
   final DateTime updatedAt;
+
+  /// Verknüpftes Profil (gemeinsam mit den anderen Mai-Apps), optional.
+  final String? profileId;
   const Person({
     this.archivedAt,
+    this.hubHlc,
+    this.hubRev,
+    this.hubDirty,
+    this.hubNode,
     required this.id,
     required this.name,
     required this.colorIndex,
     required this.sortOrder,
     required this.createdAt,
     required this.updatedAt,
+    this.profileId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -223,12 +356,27 @@ class Person extends DataClass implements Insertable<Person> {
     if (!nullToAbsent || archivedAt != null) {
       map['archived_at'] = Variable<DateTime>(archivedAt);
     }
+    if (!nullToAbsent || hubHlc != null) {
+      map['hub_hlc'] = Variable<int>(hubHlc);
+    }
+    if (!nullToAbsent || hubRev != null) {
+      map['hub_rev'] = Variable<int>(hubRev);
+    }
+    if (!nullToAbsent || hubDirty != null) {
+      map['hub_dirty'] = Variable<bool>(hubDirty);
+    }
+    if (!nullToAbsent || hubNode != null) {
+      map['hub_node'] = Variable<String>(hubNode);
+    }
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
     map['color_index'] = Variable<int>(colorIndex);
     map['sort_order'] = Variable<int>(sortOrder);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || profileId != null) {
+      map['profile_id'] = Variable<String>(profileId);
+    }
     return map;
   }
 
@@ -237,12 +385,27 @@ class Person extends DataClass implements Insertable<Person> {
       archivedAt: archivedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(archivedAt),
+      hubHlc: hubHlc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubHlc),
+      hubRev: hubRev == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubRev),
+      hubDirty: hubDirty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubDirty),
+      hubNode: hubNode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubNode),
       id: Value(id),
       name: Value(name),
       colorIndex: Value(colorIndex),
       sortOrder: Value(sortOrder),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
+      profileId: profileId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(profileId),
     );
   }
 
@@ -253,12 +416,17 @@ class Person extends DataClass implements Insertable<Person> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Person(
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
+      hubHlc: serializer.fromJson<int?>(json['hubHlc']),
+      hubRev: serializer.fromJson<int?>(json['hubRev']),
+      hubDirty: serializer.fromJson<bool?>(json['hubDirty']),
+      hubNode: serializer.fromJson<String?>(json['hubNode']),
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       colorIndex: serializer.fromJson<int>(json['colorIndex']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      profileId: serializer.fromJson<String?>(json['profileId']),
     );
   }
   @override
@@ -266,37 +434,56 @@ class Person extends DataClass implements Insertable<Person> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
+      'hubHlc': serializer.toJson<int?>(hubHlc),
+      'hubRev': serializer.toJson<int?>(hubRev),
+      'hubDirty': serializer.toJson<bool?>(hubDirty),
+      'hubNode': serializer.toJson<String?>(hubNode),
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'colorIndex': serializer.toJson<int>(colorIndex),
       'sortOrder': serializer.toJson<int>(sortOrder),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'profileId': serializer.toJson<String?>(profileId),
     };
   }
 
   Person copyWith({
     Value<DateTime?> archivedAt = const Value.absent(),
+    Value<int?> hubHlc = const Value.absent(),
+    Value<int?> hubRev = const Value.absent(),
+    Value<bool?> hubDirty = const Value.absent(),
+    Value<String?> hubNode = const Value.absent(),
     String? id,
     String? name,
     int? colorIndex,
     int? sortOrder,
     DateTime? createdAt,
     DateTime? updatedAt,
+    Value<String?> profileId = const Value.absent(),
   }) => Person(
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
+    hubHlc: hubHlc.present ? hubHlc.value : this.hubHlc,
+    hubRev: hubRev.present ? hubRev.value : this.hubRev,
+    hubDirty: hubDirty.present ? hubDirty.value : this.hubDirty,
+    hubNode: hubNode.present ? hubNode.value : this.hubNode,
     id: id ?? this.id,
     name: name ?? this.name,
     colorIndex: colorIndex ?? this.colorIndex,
     sortOrder: sortOrder ?? this.sortOrder,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
+    profileId: profileId.present ? profileId.value : this.profileId,
   );
   Person copyWithCompanion(PersonsCompanion data) {
     return Person(
       archivedAt: data.archivedAt.present
           ? data.archivedAt.value
           : this.archivedAt,
+      hubHlc: data.hubHlc.present ? data.hubHlc.value : this.hubHlc,
+      hubRev: data.hubRev.present ? data.hubRev.value : this.hubRev,
+      hubDirty: data.hubDirty.present ? data.hubDirty.value : this.hubDirty,
+      hubNode: data.hubNode.present ? data.hubNode.value : this.hubNode,
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       colorIndex: data.colorIndex.present
@@ -305,6 +492,7 @@ class Person extends DataClass implements Insertable<Person> {
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
     );
   }
 
@@ -312,12 +500,17 @@ class Person extends DataClass implements Insertable<Person> {
   String toString() {
     return (StringBuffer('Person(')
           ..write('archivedAt: $archivedAt, ')
+          ..write('hubHlc: $hubHlc, ')
+          ..write('hubRev: $hubRev, ')
+          ..write('hubDirty: $hubDirty, ')
+          ..write('hubNode: $hubNode, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('colorIndex: $colorIndex, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('profileId: $profileId')
           ..write(')'))
         .toString();
   }
@@ -325,53 +518,78 @@ class Person extends DataClass implements Insertable<Person> {
   @override
   int get hashCode => Object.hash(
     archivedAt,
+    hubHlc,
+    hubRev,
+    hubDirty,
+    hubNode,
     id,
     name,
     colorIndex,
     sortOrder,
     createdAt,
     updatedAt,
+    profileId,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Person &&
           other.archivedAt == this.archivedAt &&
+          other.hubHlc == this.hubHlc &&
+          other.hubRev == this.hubRev &&
+          other.hubDirty == this.hubDirty &&
+          other.hubNode == this.hubNode &&
           other.id == this.id &&
           other.name == this.name &&
           other.colorIndex == this.colorIndex &&
           other.sortOrder == this.sortOrder &&
           other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.profileId == this.profileId);
 }
 
 class PersonsCompanion extends UpdateCompanion<Person> {
   final Value<DateTime?> archivedAt;
+  final Value<int?> hubHlc;
+  final Value<int?> hubRev;
+  final Value<bool?> hubDirty;
+  final Value<String?> hubNode;
   final Value<String> id;
   final Value<String> name;
   final Value<int> colorIndex;
   final Value<int> sortOrder;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
+  final Value<String?> profileId;
   final Value<int> rowid;
   const PersonsCompanion({
     this.archivedAt = const Value.absent(),
+    this.hubHlc = const Value.absent(),
+    this.hubRev = const Value.absent(),
+    this.hubDirty = const Value.absent(),
+    this.hubNode = const Value.absent(),
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.colorIndex = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.profileId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PersonsCompanion.insert({
     this.archivedAt = const Value.absent(),
+    this.hubHlc = const Value.absent(),
+    this.hubRev = const Value.absent(),
+    this.hubDirty = const Value.absent(),
+    this.hubNode = const Value.absent(),
     required String id,
     required String name,
     this.colorIndex = const Value.absent(),
     this.sortOrder = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
+    this.profileId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        name = Value(name),
@@ -379,44 +597,64 @@ class PersonsCompanion extends UpdateCompanion<Person> {
        updatedAt = Value(updatedAt);
   static Insertable<Person> custom({
     Expression<DateTime>? archivedAt,
+    Expression<int>? hubHlc,
+    Expression<int>? hubRev,
+    Expression<bool>? hubDirty,
+    Expression<String>? hubNode,
     Expression<String>? id,
     Expression<String>? name,
     Expression<int>? colorIndex,
     Expression<int>? sortOrder,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
+    Expression<String>? profileId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (archivedAt != null) 'archived_at': archivedAt,
+      if (hubHlc != null) 'hub_hlc': hubHlc,
+      if (hubRev != null) 'hub_rev': hubRev,
+      if (hubDirty != null) 'hub_dirty': hubDirty,
+      if (hubNode != null) 'hub_node': hubNode,
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (colorIndex != null) 'color_index': colorIndex,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (profileId != null) 'profile_id': profileId,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   PersonsCompanion copyWith({
     Value<DateTime?>? archivedAt,
+    Value<int?>? hubHlc,
+    Value<int?>? hubRev,
+    Value<bool?>? hubDirty,
+    Value<String?>? hubNode,
     Value<String>? id,
     Value<String>? name,
     Value<int>? colorIndex,
     Value<int>? sortOrder,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
+    Value<String?>? profileId,
     Value<int>? rowid,
   }) {
     return PersonsCompanion(
       archivedAt: archivedAt ?? this.archivedAt,
+      hubHlc: hubHlc ?? this.hubHlc,
+      hubRev: hubRev ?? this.hubRev,
+      hubDirty: hubDirty ?? this.hubDirty,
+      hubNode: hubNode ?? this.hubNode,
       id: id ?? this.id,
       name: name ?? this.name,
       colorIndex: colorIndex ?? this.colorIndex,
       sortOrder: sortOrder ?? this.sortOrder,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      profileId: profileId ?? this.profileId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -426,6 +664,18 @@ class PersonsCompanion extends UpdateCompanion<Person> {
     final map = <String, Expression>{};
     if (archivedAt.present) {
       map['archived_at'] = Variable<DateTime>(archivedAt.value);
+    }
+    if (hubHlc.present) {
+      map['hub_hlc'] = Variable<int>(hubHlc.value);
+    }
+    if (hubRev.present) {
+      map['hub_rev'] = Variable<int>(hubRev.value);
+    }
+    if (hubDirty.present) {
+      map['hub_dirty'] = Variable<bool>(hubDirty.value);
+    }
+    if (hubNode.present) {
+      map['hub_node'] = Variable<String>(hubNode.value);
     }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
@@ -445,6 +695,9 @@ class PersonsCompanion extends UpdateCompanion<Person> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -455,12 +708,17 @@ class PersonsCompanion extends UpdateCompanion<Person> {
   String toString() {
     return (StringBuffer('PersonsCompanion(')
           ..write('archivedAt: $archivedAt, ')
+          ..write('hubHlc: $hubHlc, ')
+          ..write('hubRev: $hubRev, ')
+          ..write('hubDirty: $hubDirty, ')
+          ..write('hubNode: $hubNode, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('colorIndex: $colorIndex, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('profileId: $profileId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -482,6 +740,53 @@ class $IncomesTable extends Incomes with TableInfo<$IncomesTable, Income> {
     true,
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hubHlcMeta = const VerificationMeta('hubHlc');
+  @override
+  late final GeneratedColumn<int> hubHlc = GeneratedColumn<int>(
+    'hub_hlc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(-1),
+  );
+  static const VerificationMeta _hubRevMeta = const VerificationMeta('hubRev');
+  @override
+  late final GeneratedColumn<int> hubRev = GeneratedColumn<int>(
+    'hub_rev',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _hubDirtyMeta = const VerificationMeta(
+    'hubDirty',
+  );
+  @override
+  late final GeneratedColumn<bool> hubDirty = GeneratedColumn<bool>(
+    'hub_dirty',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hub_dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _hubNodeMeta = const VerificationMeta(
+    'hubNode',
+  );
+  @override
+  late final GeneratedColumn<String> hubNode = GeneratedColumn<String>(
+    'hub_node',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
   );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
@@ -581,6 +886,10 @@ class $IncomesTable extends Incomes with TableInfo<$IncomesTable, Income> {
   @override
   List<GeneratedColumn> get $columns => [
     archivedAt,
+    hubHlc,
+    hubRev,
+    hubDirty,
+    hubNode,
     id,
     personId,
     label,
@@ -607,6 +916,30 @@ class $IncomesTable extends Incomes with TableInfo<$IncomesTable, Income> {
       context.handle(
         _archivedAtMeta,
         archivedAt.isAcceptableOrUnknown(data['archived_at']!, _archivedAtMeta),
+      );
+    }
+    if (data.containsKey('hub_hlc')) {
+      context.handle(
+        _hubHlcMeta,
+        hubHlc.isAcceptableOrUnknown(data['hub_hlc']!, _hubHlcMeta),
+      );
+    }
+    if (data.containsKey('hub_rev')) {
+      context.handle(
+        _hubRevMeta,
+        hubRev.isAcceptableOrUnknown(data['hub_rev']!, _hubRevMeta),
+      );
+    }
+    if (data.containsKey('hub_dirty')) {
+      context.handle(
+        _hubDirtyMeta,
+        hubDirty.isAcceptableOrUnknown(data['hub_dirty']!, _hubDirtyMeta),
+      );
+    }
+    if (data.containsKey('hub_node')) {
+      context.handle(
+        _hubNodeMeta,
+        hubNode.isAcceptableOrUnknown(data['hub_node']!, _hubNodeMeta),
       );
     }
     if (data.containsKey('id')) {
@@ -679,6 +1012,22 @@ class $IncomesTable extends Incomes with TableInfo<$IncomesTable, Income> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}archived_at'],
       ),
+      hubHlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hub_hlc'],
+      ),
+      hubRev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hub_rev'],
+      ),
+      hubDirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hub_dirty'],
+      ),
+      hubNode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hub_node'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -731,6 +1080,18 @@ class $IncomesTable extends Incomes with TableInfo<$IncomesTable, Income> {
 
 class Income extends DataClass implements Insertable<Income> {
   final DateTime? archivedAt;
+
+  /// Hybride Uhr der letzten Änderung; -1 = lokal geändert, noch ohne Stempel.
+  final int? hubHlc;
+
+  /// Zuletzt bekannte Server-Revision (`base_rev`), 0 = nie hochgeladen.
+  final int? hubRev;
+
+  /// Noch hochzuladen.
+  final bool? hubDirty;
+
+  /// Gerät der letzten Änderung (Gleichstand beim Zusammenführen).
+  final String? hubNode;
   final String id;
   final String personId;
   final String label;
@@ -746,6 +1107,10 @@ class Income extends DataClass implements Insertable<Income> {
   final DateTime updatedAt;
   const Income({
     this.archivedAt,
+    this.hubHlc,
+    this.hubRev,
+    this.hubDirty,
+    this.hubNode,
     required this.id,
     required this.personId,
     required this.label,
@@ -761,6 +1126,18 @@ class Income extends DataClass implements Insertable<Income> {
     final map = <String, Expression>{};
     if (!nullToAbsent || archivedAt != null) {
       map['archived_at'] = Variable<DateTime>(archivedAt);
+    }
+    if (!nullToAbsent || hubHlc != null) {
+      map['hub_hlc'] = Variable<int>(hubHlc);
+    }
+    if (!nullToAbsent || hubRev != null) {
+      map['hub_rev'] = Variable<int>(hubRev);
+    }
+    if (!nullToAbsent || hubDirty != null) {
+      map['hub_dirty'] = Variable<bool>(hubDirty);
+    }
+    if (!nullToAbsent || hubNode != null) {
+      map['hub_node'] = Variable<String>(hubNode);
     }
     map['id'] = Variable<String>(id);
     map['person_id'] = Variable<String>(personId);
@@ -787,6 +1164,18 @@ class Income extends DataClass implements Insertable<Income> {
       archivedAt: archivedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(archivedAt),
+      hubHlc: hubHlc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubHlc),
+      hubRev: hubRev == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubRev),
+      hubDirty: hubDirty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubDirty),
+      hubNode: hubNode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubNode),
       id: Value(id),
       personId: Value(personId),
       label: Value(label),
@@ -810,6 +1199,10 @@ class Income extends DataClass implements Insertable<Income> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Income(
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
+      hubHlc: serializer.fromJson<int?>(json['hubHlc']),
+      hubRev: serializer.fromJson<int?>(json['hubRev']),
+      hubDirty: serializer.fromJson<bool?>(json['hubDirty']),
+      hubNode: serializer.fromJson<String?>(json['hubNode']),
       id: serializer.fromJson<String>(json['id']),
       personId: serializer.fromJson<String>(json['personId']),
       label: serializer.fromJson<String>(json['label']),
@@ -828,6 +1221,10 @@ class Income extends DataClass implements Insertable<Income> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
+      'hubHlc': serializer.toJson<int?>(hubHlc),
+      'hubRev': serializer.toJson<int?>(hubRev),
+      'hubDirty': serializer.toJson<bool?>(hubDirty),
+      'hubNode': serializer.toJson<String?>(hubNode),
       'id': serializer.toJson<String>(id),
       'personId': serializer.toJson<String>(personId),
       'label': serializer.toJson<String>(label),
@@ -844,6 +1241,10 @@ class Income extends DataClass implements Insertable<Income> {
 
   Income copyWith({
     Value<DateTime?> archivedAt = const Value.absent(),
+    Value<int?> hubHlc = const Value.absent(),
+    Value<int?> hubRev = const Value.absent(),
+    Value<bool?> hubDirty = const Value.absent(),
+    Value<String?> hubNode = const Value.absent(),
     String? id,
     String? personId,
     String? label,
@@ -855,6 +1256,10 @@ class Income extends DataClass implements Insertable<Income> {
     DateTime? updatedAt,
   }) => Income(
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
+    hubHlc: hubHlc.present ? hubHlc.value : this.hubHlc,
+    hubRev: hubRev.present ? hubRev.value : this.hubRev,
+    hubDirty: hubDirty.present ? hubDirty.value : this.hubDirty,
+    hubNode: hubNode.present ? hubNode.value : this.hubNode,
     id: id ?? this.id,
     personId: personId ?? this.personId,
     label: label ?? this.label,
@@ -870,6 +1275,10 @@ class Income extends DataClass implements Insertable<Income> {
       archivedAt: data.archivedAt.present
           ? data.archivedAt.value
           : this.archivedAt,
+      hubHlc: data.hubHlc.present ? data.hubHlc.value : this.hubHlc,
+      hubRev: data.hubRev.present ? data.hubRev.value : this.hubRev,
+      hubDirty: data.hubDirty.present ? data.hubDirty.value : this.hubDirty,
+      hubNode: data.hubNode.present ? data.hubNode.value : this.hubNode,
       id: data.id.present ? data.id.value : this.id,
       personId: data.personId.present ? data.personId.value : this.personId,
       label: data.label.present ? data.label.value : this.label,
@@ -888,6 +1297,10 @@ class Income extends DataClass implements Insertable<Income> {
   String toString() {
     return (StringBuffer('Income(')
           ..write('archivedAt: $archivedAt, ')
+          ..write('hubHlc: $hubHlc, ')
+          ..write('hubRev: $hubRev, ')
+          ..write('hubDirty: $hubDirty, ')
+          ..write('hubNode: $hubNode, ')
           ..write('id: $id, ')
           ..write('personId: $personId, ')
           ..write('label: $label, ')
@@ -904,6 +1317,10 @@ class Income extends DataClass implements Insertable<Income> {
   @override
   int get hashCode => Object.hash(
     archivedAt,
+    hubHlc,
+    hubRev,
+    hubDirty,
+    hubNode,
     id,
     personId,
     label,
@@ -919,6 +1336,10 @@ class Income extends DataClass implements Insertable<Income> {
       identical(this, other) ||
       (other is Income &&
           other.archivedAt == this.archivedAt &&
+          other.hubHlc == this.hubHlc &&
+          other.hubRev == this.hubRev &&
+          other.hubDirty == this.hubDirty &&
+          other.hubNode == this.hubNode &&
           other.id == this.id &&
           other.personId == this.personId &&
           other.label == this.label &&
@@ -932,6 +1353,10 @@ class Income extends DataClass implements Insertable<Income> {
 
 class IncomesCompanion extends UpdateCompanion<Income> {
   final Value<DateTime?> archivedAt;
+  final Value<int?> hubHlc;
+  final Value<int?> hubRev;
+  final Value<bool?> hubDirty;
+  final Value<String?> hubNode;
   final Value<String> id;
   final Value<String> personId;
   final Value<String> label;
@@ -944,6 +1369,10 @@ class IncomesCompanion extends UpdateCompanion<Income> {
   final Value<int> rowid;
   const IncomesCompanion({
     this.archivedAt = const Value.absent(),
+    this.hubHlc = const Value.absent(),
+    this.hubRev = const Value.absent(),
+    this.hubDirty = const Value.absent(),
+    this.hubNode = const Value.absent(),
     this.id = const Value.absent(),
     this.personId = const Value.absent(),
     this.label = const Value.absent(),
@@ -957,6 +1386,10 @@ class IncomesCompanion extends UpdateCompanion<Income> {
   });
   IncomesCompanion.insert({
     this.archivedAt = const Value.absent(),
+    this.hubHlc = const Value.absent(),
+    this.hubRev = const Value.absent(),
+    this.hubDirty = const Value.absent(),
+    this.hubNode = const Value.absent(),
     required String id,
     required String personId,
     required String label,
@@ -975,6 +1408,10 @@ class IncomesCompanion extends UpdateCompanion<Income> {
        updatedAt = Value(updatedAt);
   static Insertable<Income> custom({
     Expression<DateTime>? archivedAt,
+    Expression<int>? hubHlc,
+    Expression<int>? hubRev,
+    Expression<bool>? hubDirty,
+    Expression<String>? hubNode,
     Expression<String>? id,
     Expression<String>? personId,
     Expression<String>? label,
@@ -988,6 +1425,10 @@ class IncomesCompanion extends UpdateCompanion<Income> {
   }) {
     return RawValuesInsertable({
       if (archivedAt != null) 'archived_at': archivedAt,
+      if (hubHlc != null) 'hub_hlc': hubHlc,
+      if (hubRev != null) 'hub_rev': hubRev,
+      if (hubDirty != null) 'hub_dirty': hubDirty,
+      if (hubNode != null) 'hub_node': hubNode,
       if (id != null) 'id': id,
       if (personId != null) 'person_id': personId,
       if (label != null) 'label': label,
@@ -1003,6 +1444,10 @@ class IncomesCompanion extends UpdateCompanion<Income> {
 
   IncomesCompanion copyWith({
     Value<DateTime?>? archivedAt,
+    Value<int?>? hubHlc,
+    Value<int?>? hubRev,
+    Value<bool?>? hubDirty,
+    Value<String?>? hubNode,
     Value<String>? id,
     Value<String>? personId,
     Value<String>? label,
@@ -1016,6 +1461,10 @@ class IncomesCompanion extends UpdateCompanion<Income> {
   }) {
     return IncomesCompanion(
       archivedAt: archivedAt ?? this.archivedAt,
+      hubHlc: hubHlc ?? this.hubHlc,
+      hubRev: hubRev ?? this.hubRev,
+      hubDirty: hubDirty ?? this.hubDirty,
+      hubNode: hubNode ?? this.hubNode,
       id: id ?? this.id,
       personId: personId ?? this.personId,
       label: label ?? this.label,
@@ -1034,6 +1483,18 @@ class IncomesCompanion extends UpdateCompanion<Income> {
     final map = <String, Expression>{};
     if (archivedAt.present) {
       map['archived_at'] = Variable<DateTime>(archivedAt.value);
+    }
+    if (hubHlc.present) {
+      map['hub_hlc'] = Variable<int>(hubHlc.value);
+    }
+    if (hubRev.present) {
+      map['hub_rev'] = Variable<int>(hubRev.value);
+    }
+    if (hubDirty.present) {
+      map['hub_dirty'] = Variable<bool>(hubDirty.value);
+    }
+    if (hubNode.present) {
+      map['hub_node'] = Variable<String>(hubNode.value);
     }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
@@ -1074,6 +1535,10 @@ class IncomesCompanion extends UpdateCompanion<Income> {
   String toString() {
     return (StringBuffer('IncomesCompanion(')
           ..write('archivedAt: $archivedAt, ')
+          ..write('hubHlc: $hubHlc, ')
+          ..write('hubRev: $hubRev, ')
+          ..write('hubDirty: $hubDirty, ')
+          ..write('hubNode: $hubNode, ')
           ..write('id: $id, ')
           ..write('personId: $personId, ')
           ..write('label: $label, ')
@@ -1104,6 +1569,53 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
     true,
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hubHlcMeta = const VerificationMeta('hubHlc');
+  @override
+  late final GeneratedColumn<int> hubHlc = GeneratedColumn<int>(
+    'hub_hlc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(-1),
+  );
+  static const VerificationMeta _hubRevMeta = const VerificationMeta('hubRev');
+  @override
+  late final GeneratedColumn<int> hubRev = GeneratedColumn<int>(
+    'hub_rev',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _hubDirtyMeta = const VerificationMeta(
+    'hubDirty',
+  );
+  @override
+  late final GeneratedColumn<bool> hubDirty = GeneratedColumn<bool>(
+    'hub_dirty',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hub_dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _hubNodeMeta = const VerificationMeta(
+    'hubNode',
+  );
+  @override
+  late final GeneratedColumn<String> hubNode = GeneratedColumn<String>(
+    'hub_node',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
   );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
@@ -1215,6 +1727,10 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
   @override
   List<GeneratedColumn> get $columns => [
     archivedAt,
+    hubHlc,
+    hubRev,
+    hubDirty,
+    hubNode,
     id,
     name,
     kind,
@@ -1242,6 +1758,30 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
       context.handle(
         _archivedAtMeta,
         archivedAt.isAcceptableOrUnknown(data['archived_at']!, _archivedAtMeta),
+      );
+    }
+    if (data.containsKey('hub_hlc')) {
+      context.handle(
+        _hubHlcMeta,
+        hubHlc.isAcceptableOrUnknown(data['hub_hlc']!, _hubHlcMeta),
+      );
+    }
+    if (data.containsKey('hub_rev')) {
+      context.handle(
+        _hubRevMeta,
+        hubRev.isAcceptableOrUnknown(data['hub_rev']!, _hubRevMeta),
+      );
+    }
+    if (data.containsKey('hub_dirty')) {
+      context.handle(
+        _hubDirtyMeta,
+        hubDirty.isAcceptableOrUnknown(data['hub_dirty']!, _hubDirtyMeta),
+      );
+    }
+    if (data.containsKey('hub_node')) {
+      context.handle(
+        _hubNodeMeta,
+        hubNode.isAcceptableOrUnknown(data['hub_node']!, _hubNodeMeta),
       );
     }
     if (data.containsKey('id')) {
@@ -1325,6 +1865,22 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}archived_at'],
       ),
+      hubHlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hub_hlc'],
+      ),
+      hubRev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hub_rev'],
+      ),
+      hubDirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hub_dirty'],
+      ),
+      hubNode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hub_node'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -1381,6 +1937,18 @@ class $AccountsTable extends Accounts with TableInfo<$AccountsTable, Account> {
 
 class Account extends DataClass implements Insertable<Account> {
   final DateTime? archivedAt;
+
+  /// Hybride Uhr der letzten Änderung; -1 = lokal geändert, noch ohne Stempel.
+  final int? hubHlc;
+
+  /// Zuletzt bekannte Server-Revision (`base_rev`), 0 = nie hochgeladen.
+  final int? hubRev;
+
+  /// Noch hochzuladen.
+  final bool? hubDirty;
+
+  /// Gerät der letzten Änderung (Gleichstand beim Zusammenführen).
+  final String? hubNode;
   final String id;
   final String name;
   final AccountKind kind;
@@ -1401,6 +1969,10 @@ class Account extends DataClass implements Insertable<Account> {
   final DateTime updatedAt;
   const Account({
     this.archivedAt,
+    this.hubHlc,
+    this.hubRev,
+    this.hubDirty,
+    this.hubNode,
     required this.id,
     required this.name,
     required this.kind,
@@ -1417,6 +1989,18 @@ class Account extends DataClass implements Insertable<Account> {
     final map = <String, Expression>{};
     if (!nullToAbsent || archivedAt != null) {
       map['archived_at'] = Variable<DateTime>(archivedAt);
+    }
+    if (!nullToAbsent || hubHlc != null) {
+      map['hub_hlc'] = Variable<int>(hubHlc);
+    }
+    if (!nullToAbsent || hubRev != null) {
+      map['hub_rev'] = Variable<int>(hubRev);
+    }
+    if (!nullToAbsent || hubDirty != null) {
+      map['hub_dirty'] = Variable<bool>(hubDirty);
+    }
+    if (!nullToAbsent || hubNode != null) {
+      map['hub_node'] = Variable<String>(hubNode);
     }
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
@@ -1446,6 +2030,18 @@ class Account extends DataClass implements Insertable<Account> {
       archivedAt: archivedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(archivedAt),
+      hubHlc: hubHlc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubHlc),
+      hubRev: hubRev == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubRev),
+      hubDirty: hubDirty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubDirty),
+      hubNode: hubNode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubNode),
       id: Value(id),
       name: Value(name),
       kind: Value(kind),
@@ -1474,6 +2070,10 @@ class Account extends DataClass implements Insertable<Account> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Account(
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
+      hubHlc: serializer.fromJson<int?>(json['hubHlc']),
+      hubRev: serializer.fromJson<int?>(json['hubRev']),
+      hubDirty: serializer.fromJson<bool?>(json['hubDirty']),
+      hubNode: serializer.fromJson<String?>(json['hubNode']),
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       kind: $AccountsTable.$converterkind.fromJson(
@@ -1493,6 +2093,10 @@ class Account extends DataClass implements Insertable<Account> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
+      'hubHlc': serializer.toJson<int?>(hubHlc),
+      'hubRev': serializer.toJson<int?>(hubRev),
+      'hubDirty': serializer.toJson<bool?>(hubDirty),
+      'hubNode': serializer.toJson<String?>(hubNode),
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'kind': serializer.toJson<int>(
@@ -1510,6 +2114,10 @@ class Account extends DataClass implements Insertable<Account> {
 
   Account copyWith({
     Value<DateTime?> archivedAt = const Value.absent(),
+    Value<int?> hubHlc = const Value.absent(),
+    Value<int?> hubRev = const Value.absent(),
+    Value<bool?> hubDirty = const Value.absent(),
+    Value<String?> hubNode = const Value.absent(),
     String? id,
     String? name,
     AccountKind? kind,
@@ -1522,6 +2130,10 @@ class Account extends DataClass implements Insertable<Account> {
     DateTime? updatedAt,
   }) => Account(
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
+    hubHlc: hubHlc.present ? hubHlc.value : this.hubHlc,
+    hubRev: hubRev.present ? hubRev.value : this.hubRev,
+    hubDirty: hubDirty.present ? hubDirty.value : this.hubDirty,
+    hubNode: hubNode.present ? hubNode.value : this.hubNode,
     id: id ?? this.id,
     name: name ?? this.name,
     kind: kind ?? this.kind,
@@ -1540,6 +2152,10 @@ class Account extends DataClass implements Insertable<Account> {
       archivedAt: data.archivedAt.present
           ? data.archivedAt.value
           : this.archivedAt,
+      hubHlc: data.hubHlc.present ? data.hubHlc.value : this.hubHlc,
+      hubRev: data.hubRev.present ? data.hubRev.value : this.hubRev,
+      hubDirty: data.hubDirty.present ? data.hubDirty.value : this.hubDirty,
+      hubNode: data.hubNode.present ? data.hubNode.value : this.hubNode,
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       kind: data.kind.present ? data.kind.value : this.kind,
@@ -1563,6 +2179,10 @@ class Account extends DataClass implements Insertable<Account> {
   String toString() {
     return (StringBuffer('Account(')
           ..write('archivedAt: $archivedAt, ')
+          ..write('hubHlc: $hubHlc, ')
+          ..write('hubRev: $hubRev, ')
+          ..write('hubDirty: $hubDirty, ')
+          ..write('hubNode: $hubNode, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('kind: $kind, ')
@@ -1580,6 +2200,10 @@ class Account extends DataClass implements Insertable<Account> {
   @override
   int get hashCode => Object.hash(
     archivedAt,
+    hubHlc,
+    hubRev,
+    hubDirty,
+    hubNode,
     id,
     name,
     kind,
@@ -1596,6 +2220,10 @@ class Account extends DataClass implements Insertable<Account> {
       identical(this, other) ||
       (other is Account &&
           other.archivedAt == this.archivedAt &&
+          other.hubHlc == this.hubHlc &&
+          other.hubRev == this.hubRev &&
+          other.hubDirty == this.hubDirty &&
+          other.hubNode == this.hubNode &&
           other.id == this.id &&
           other.name == this.name &&
           other.kind == this.kind &&
@@ -1610,6 +2238,10 @@ class Account extends DataClass implements Insertable<Account> {
 
 class AccountsCompanion extends UpdateCompanion<Account> {
   final Value<DateTime?> archivedAt;
+  final Value<int?> hubHlc;
+  final Value<int?> hubRev;
+  final Value<bool?> hubDirty;
+  final Value<String?> hubNode;
   final Value<String> id;
   final Value<String> name;
   final Value<AccountKind> kind;
@@ -1623,6 +2255,10 @@ class AccountsCompanion extends UpdateCompanion<Account> {
   final Value<int> rowid;
   const AccountsCompanion({
     this.archivedAt = const Value.absent(),
+    this.hubHlc = const Value.absent(),
+    this.hubRev = const Value.absent(),
+    this.hubDirty = const Value.absent(),
+    this.hubNode = const Value.absent(),
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.kind = const Value.absent(),
@@ -1637,6 +2273,10 @@ class AccountsCompanion extends UpdateCompanion<Account> {
   });
   AccountsCompanion.insert({
     this.archivedAt = const Value.absent(),
+    this.hubHlc = const Value.absent(),
+    this.hubRev = const Value.absent(),
+    this.hubDirty = const Value.absent(),
+    this.hubNode = const Value.absent(),
     required String id,
     required String name,
     required AccountKind kind,
@@ -1655,6 +2295,10 @@ class AccountsCompanion extends UpdateCompanion<Account> {
        updatedAt = Value(updatedAt);
   static Insertable<Account> custom({
     Expression<DateTime>? archivedAt,
+    Expression<int>? hubHlc,
+    Expression<int>? hubRev,
+    Expression<bool>? hubDirty,
+    Expression<String>? hubNode,
     Expression<String>? id,
     Expression<String>? name,
     Expression<int>? kind,
@@ -1669,6 +2313,10 @@ class AccountsCompanion extends UpdateCompanion<Account> {
   }) {
     return RawValuesInsertable({
       if (archivedAt != null) 'archived_at': archivedAt,
+      if (hubHlc != null) 'hub_hlc': hubHlc,
+      if (hubRev != null) 'hub_rev': hubRev,
+      if (hubDirty != null) 'hub_dirty': hubDirty,
+      if (hubNode != null) 'hub_node': hubNode,
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (kind != null) 'kind': kind,
@@ -1685,6 +2333,10 @@ class AccountsCompanion extends UpdateCompanion<Account> {
 
   AccountsCompanion copyWith({
     Value<DateTime?>? archivedAt,
+    Value<int?>? hubHlc,
+    Value<int?>? hubRev,
+    Value<bool?>? hubDirty,
+    Value<String?>? hubNode,
     Value<String>? id,
     Value<String>? name,
     Value<AccountKind>? kind,
@@ -1699,6 +2351,10 @@ class AccountsCompanion extends UpdateCompanion<Account> {
   }) {
     return AccountsCompanion(
       archivedAt: archivedAt ?? this.archivedAt,
+      hubHlc: hubHlc ?? this.hubHlc,
+      hubRev: hubRev ?? this.hubRev,
+      hubDirty: hubDirty ?? this.hubDirty,
+      hubNode: hubNode ?? this.hubNode,
       id: id ?? this.id,
       name: name ?? this.name,
       kind: kind ?? this.kind,
@@ -1718,6 +2374,18 @@ class AccountsCompanion extends UpdateCompanion<Account> {
     final map = <String, Expression>{};
     if (archivedAt.present) {
       map['archived_at'] = Variable<DateTime>(archivedAt.value);
+    }
+    if (hubHlc.present) {
+      map['hub_hlc'] = Variable<int>(hubHlc.value);
+    }
+    if (hubRev.present) {
+      map['hub_rev'] = Variable<int>(hubRev.value);
+    }
+    if (hubDirty.present) {
+      map['hub_dirty'] = Variable<bool>(hubDirty.value);
+    }
+    if (hubNode.present) {
+      map['hub_node'] = Variable<String>(hubNode.value);
     }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
@@ -1761,6 +2429,10 @@ class AccountsCompanion extends UpdateCompanion<Account> {
   String toString() {
     return (StringBuffer('AccountsCompanion(')
           ..write('archivedAt: $archivedAt, ')
+          ..write('hubHlc: $hubHlc, ')
+          ..write('hubRev: $hubRev, ')
+          ..write('hubDirty: $hubDirty, ')
+          ..write('hubNode: $hubNode, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('kind: $kind, ')
@@ -1793,6 +2465,53 @@ class $CategoriesTable extends Categories
     true,
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hubHlcMeta = const VerificationMeta('hubHlc');
+  @override
+  late final GeneratedColumn<int> hubHlc = GeneratedColumn<int>(
+    'hub_hlc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(-1),
+  );
+  static const VerificationMeta _hubRevMeta = const VerificationMeta('hubRev');
+  @override
+  late final GeneratedColumn<int> hubRev = GeneratedColumn<int>(
+    'hub_rev',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _hubDirtyMeta = const VerificationMeta(
+    'hubDirty',
+  );
+  @override
+  late final GeneratedColumn<bool> hubDirty = GeneratedColumn<bool>(
+    'hub_dirty',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hub_dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _hubNodeMeta = const VerificationMeta(
+    'hubNode',
+  );
+  @override
+  late final GeneratedColumn<String> hubNode = GeneratedColumn<String>(
+    'hub_node',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
   );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
@@ -1879,6 +2598,10 @@ class $CategoriesTable extends Categories
   @override
   List<GeneratedColumn> get $columns => [
     archivedAt,
+    hubHlc,
+    hubRev,
+    hubDirty,
+    hubNode,
     id,
     name,
     systemKey,
@@ -1904,6 +2627,30 @@ class $CategoriesTable extends Categories
       context.handle(
         _archivedAtMeta,
         archivedAt.isAcceptableOrUnknown(data['archived_at']!, _archivedAtMeta),
+      );
+    }
+    if (data.containsKey('hub_hlc')) {
+      context.handle(
+        _hubHlcMeta,
+        hubHlc.isAcceptableOrUnknown(data['hub_hlc']!, _hubHlcMeta),
+      );
+    }
+    if (data.containsKey('hub_rev')) {
+      context.handle(
+        _hubRevMeta,
+        hubRev.isAcceptableOrUnknown(data['hub_rev']!, _hubRevMeta),
+      );
+    }
+    if (data.containsKey('hub_dirty')) {
+      context.handle(
+        _hubDirtyMeta,
+        hubDirty.isAcceptableOrUnknown(data['hub_dirty']!, _hubDirtyMeta),
+      );
+    }
+    if (data.containsKey('hub_node')) {
+      context.handle(
+        _hubNodeMeta,
+        hubNode.isAcceptableOrUnknown(data['hub_node']!, _hubNodeMeta),
       );
     }
     if (data.containsKey('id')) {
@@ -1966,6 +2713,22 @@ class $CategoriesTable extends Categories
         DriftSqlType.dateTime,
         data['${effectivePrefix}archived_at'],
       ),
+      hubHlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hub_hlc'],
+      ),
+      hubRev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hub_rev'],
+      ),
+      hubDirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hub_dirty'],
+      ),
+      hubNode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hub_node'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -2014,6 +2777,18 @@ class $CategoriesTable extends Categories
 
 class Category extends DataClass implements Insertable<Category> {
   final DateTime? archivedAt;
+
+  /// Hybride Uhr der letzten Änderung; -1 = lokal geändert, noch ohne Stempel.
+  final int? hubHlc;
+
+  /// Zuletzt bekannte Server-Revision (`base_rev`), 0 = nie hochgeladen.
+  final int? hubRev;
+
+  /// Noch hochzuladen.
+  final bool? hubDirty;
+
+  /// Gerät der letzten Änderung (Gleichstand beim Zusammenführen).
+  final String? hubNode;
   final String id;
   final String name;
 
@@ -2028,6 +2803,10 @@ class Category extends DataClass implements Insertable<Category> {
   final DateTime updatedAt;
   const Category({
     this.archivedAt,
+    this.hubHlc,
+    this.hubRev,
+    this.hubDirty,
+    this.hubNode,
     required this.id,
     required this.name,
     this.systemKey,
@@ -2042,6 +2821,18 @@ class Category extends DataClass implements Insertable<Category> {
     final map = <String, Expression>{};
     if (!nullToAbsent || archivedAt != null) {
       map['archived_at'] = Variable<DateTime>(archivedAt);
+    }
+    if (!nullToAbsent || hubHlc != null) {
+      map['hub_hlc'] = Variable<int>(hubHlc);
+    }
+    if (!nullToAbsent || hubRev != null) {
+      map['hub_rev'] = Variable<int>(hubRev);
+    }
+    if (!nullToAbsent || hubDirty != null) {
+      map['hub_dirty'] = Variable<bool>(hubDirty);
+    }
+    if (!nullToAbsent || hubNode != null) {
+      map['hub_node'] = Variable<String>(hubNode);
     }
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
@@ -2065,6 +2856,18 @@ class Category extends DataClass implements Insertable<Category> {
       archivedAt: archivedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(archivedAt),
+      hubHlc: hubHlc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubHlc),
+      hubRev: hubRev == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubRev),
+      hubDirty: hubDirty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubDirty),
+      hubNode: hubNode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubNode),
       id: Value(id),
       name: Value(name),
       systemKey: systemKey == null && nullToAbsent
@@ -2085,6 +2888,10 @@ class Category extends DataClass implements Insertable<Category> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Category(
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
+      hubHlc: serializer.fromJson<int?>(json['hubHlc']),
+      hubRev: serializer.fromJson<int?>(json['hubRev']),
+      hubDirty: serializer.fromJson<bool?>(json['hubDirty']),
+      hubNode: serializer.fromJson<String?>(json['hubNode']),
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
       systemKey: serializer.fromJson<String?>(json['systemKey']),
@@ -2102,6 +2909,10 @@ class Category extends DataClass implements Insertable<Category> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
+      'hubHlc': serializer.toJson<int?>(hubHlc),
+      'hubRev': serializer.toJson<int?>(hubRev),
+      'hubDirty': serializer.toJson<bool?>(hubDirty),
+      'hubNode': serializer.toJson<String?>(hubNode),
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
       'systemKey': serializer.toJson<String?>(systemKey),
@@ -2117,6 +2928,10 @@ class Category extends DataClass implements Insertable<Category> {
 
   Category copyWith({
     Value<DateTime?> archivedAt = const Value.absent(),
+    Value<int?> hubHlc = const Value.absent(),
+    Value<int?> hubRev = const Value.absent(),
+    Value<bool?> hubDirty = const Value.absent(),
+    Value<String?> hubNode = const Value.absent(),
     String? id,
     String? name,
     Value<String?> systemKey = const Value.absent(),
@@ -2127,6 +2942,10 @@ class Category extends DataClass implements Insertable<Category> {
     DateTime? updatedAt,
   }) => Category(
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
+    hubHlc: hubHlc.present ? hubHlc.value : this.hubHlc,
+    hubRev: hubRev.present ? hubRev.value : this.hubRev,
+    hubDirty: hubDirty.present ? hubDirty.value : this.hubDirty,
+    hubNode: hubNode.present ? hubNode.value : this.hubNode,
     id: id ?? this.id,
     name: name ?? this.name,
     systemKey: systemKey.present ? systemKey.value : this.systemKey,
@@ -2141,6 +2960,10 @@ class Category extends DataClass implements Insertable<Category> {
       archivedAt: data.archivedAt.present
           ? data.archivedAt.value
           : this.archivedAt,
+      hubHlc: data.hubHlc.present ? data.hubHlc.value : this.hubHlc,
+      hubRev: data.hubRev.present ? data.hubRev.value : this.hubRev,
+      hubDirty: data.hubDirty.present ? data.hubDirty.value : this.hubDirty,
+      hubNode: data.hubNode.present ? data.hubNode.value : this.hubNode,
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       systemKey: data.systemKey.present ? data.systemKey.value : this.systemKey,
@@ -2156,6 +2979,10 @@ class Category extends DataClass implements Insertable<Category> {
   String toString() {
     return (StringBuffer('Category(')
           ..write('archivedAt: $archivedAt, ')
+          ..write('hubHlc: $hubHlc, ')
+          ..write('hubRev: $hubRev, ')
+          ..write('hubDirty: $hubDirty, ')
+          ..write('hubNode: $hubNode, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('systemKey: $systemKey, ')
@@ -2171,6 +2998,10 @@ class Category extends DataClass implements Insertable<Category> {
   @override
   int get hashCode => Object.hash(
     archivedAt,
+    hubHlc,
+    hubRev,
+    hubDirty,
+    hubNode,
     id,
     name,
     systemKey,
@@ -2185,6 +3016,10 @@ class Category extends DataClass implements Insertable<Category> {
       identical(this, other) ||
       (other is Category &&
           other.archivedAt == this.archivedAt &&
+          other.hubHlc == this.hubHlc &&
+          other.hubRev == this.hubRev &&
+          other.hubDirty == this.hubDirty &&
+          other.hubNode == this.hubNode &&
           other.id == this.id &&
           other.name == this.name &&
           other.systemKey == this.systemKey &&
@@ -2197,6 +3032,10 @@ class Category extends DataClass implements Insertable<Category> {
 
 class CategoriesCompanion extends UpdateCompanion<Category> {
   final Value<DateTime?> archivedAt;
+  final Value<int?> hubHlc;
+  final Value<int?> hubRev;
+  final Value<bool?> hubDirty;
+  final Value<String?> hubNode;
   final Value<String> id;
   final Value<String> name;
   final Value<String?> systemKey;
@@ -2208,6 +3047,10 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   final Value<int> rowid;
   const CategoriesCompanion({
     this.archivedAt = const Value.absent(),
+    this.hubHlc = const Value.absent(),
+    this.hubRev = const Value.absent(),
+    this.hubDirty = const Value.absent(),
+    this.hubNode = const Value.absent(),
     this.id = const Value.absent(),
     this.name = const Value.absent(),
     this.systemKey = const Value.absent(),
@@ -2220,6 +3063,10 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   });
   CategoriesCompanion.insert({
     this.archivedAt = const Value.absent(),
+    this.hubHlc = const Value.absent(),
+    this.hubRev = const Value.absent(),
+    this.hubDirty = const Value.absent(),
+    this.hubNode = const Value.absent(),
     required String id,
     required String name,
     this.systemKey = const Value.absent(),
@@ -2236,6 +3083,10 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
        updatedAt = Value(updatedAt);
   static Insertable<Category> custom({
     Expression<DateTime>? archivedAt,
+    Expression<int>? hubHlc,
+    Expression<int>? hubRev,
+    Expression<bool>? hubDirty,
+    Expression<String>? hubNode,
     Expression<String>? id,
     Expression<String>? name,
     Expression<String>? systemKey,
@@ -2248,6 +3099,10 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   }) {
     return RawValuesInsertable({
       if (archivedAt != null) 'archived_at': archivedAt,
+      if (hubHlc != null) 'hub_hlc': hubHlc,
+      if (hubRev != null) 'hub_rev': hubRev,
+      if (hubDirty != null) 'hub_dirty': hubDirty,
+      if (hubNode != null) 'hub_node': hubNode,
       if (id != null) 'id': id,
       if (name != null) 'name': name,
       if (systemKey != null) 'system_key': systemKey,
@@ -2262,6 +3117,10 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
 
   CategoriesCompanion copyWith({
     Value<DateTime?>? archivedAt,
+    Value<int?>? hubHlc,
+    Value<int?>? hubRev,
+    Value<bool?>? hubDirty,
+    Value<String?>? hubNode,
     Value<String>? id,
     Value<String>? name,
     Value<String?>? systemKey,
@@ -2274,6 +3133,10 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   }) {
     return CategoriesCompanion(
       archivedAt: archivedAt ?? this.archivedAt,
+      hubHlc: hubHlc ?? this.hubHlc,
+      hubRev: hubRev ?? this.hubRev,
+      hubDirty: hubDirty ?? this.hubDirty,
+      hubNode: hubNode ?? this.hubNode,
       id: id ?? this.id,
       name: name ?? this.name,
       systemKey: systemKey ?? this.systemKey,
@@ -2291,6 +3154,18 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     final map = <String, Expression>{};
     if (archivedAt.present) {
       map['archived_at'] = Variable<DateTime>(archivedAt.value);
+    }
+    if (hubHlc.present) {
+      map['hub_hlc'] = Variable<int>(hubHlc.value);
+    }
+    if (hubRev.present) {
+      map['hub_rev'] = Variable<int>(hubRev.value);
+    }
+    if (hubDirty.present) {
+      map['hub_dirty'] = Variable<bool>(hubDirty.value);
+    }
+    if (hubNode.present) {
+      map['hub_node'] = Variable<String>(hubNode.value);
     }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
@@ -2328,6 +3203,10 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   String toString() {
     return (StringBuffer('CategoriesCompanion(')
           ..write('archivedAt: $archivedAt, ')
+          ..write('hubHlc: $hubHlc, ')
+          ..write('hubRev: $hubRev, ')
+          ..write('hubDirty: $hubDirty, ')
+          ..write('hubNode: $hubNode, ')
           ..write('id: $id, ')
           ..write('name: $name, ')
           ..write('systemKey: $systemKey, ')
@@ -2358,6 +3237,53 @@ class $BudgetItemsTable extends BudgetItems
     true,
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hubHlcMeta = const VerificationMeta('hubHlc');
+  @override
+  late final GeneratedColumn<int> hubHlc = GeneratedColumn<int>(
+    'hub_hlc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(-1),
+  );
+  static const VerificationMeta _hubRevMeta = const VerificationMeta('hubRev');
+  @override
+  late final GeneratedColumn<int> hubRev = GeneratedColumn<int>(
+    'hub_rev',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _hubDirtyMeta = const VerificationMeta(
+    'hubDirty',
+  );
+  @override
+  late final GeneratedColumn<bool> hubDirty = GeneratedColumn<bool>(
+    'hub_dirty',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hub_dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _hubNodeMeta = const VerificationMeta(
+    'hubNode',
+  );
+  @override
+  late final GeneratedColumn<String> hubNode = GeneratedColumn<String>(
+    'hub_node',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
   );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
@@ -2569,6 +3495,10 @@ class $BudgetItemsTable extends BudgetItems
   @override
   List<GeneratedColumn> get $columns => [
     archivedAt,
+    hubHlc,
+    hubRev,
+    hubDirty,
+    hubNode,
     id,
     categoryId,
     label,
@@ -2605,6 +3535,30 @@ class $BudgetItemsTable extends BudgetItems
       context.handle(
         _archivedAtMeta,
         archivedAt.isAcceptableOrUnknown(data['archived_at']!, _archivedAtMeta),
+      );
+    }
+    if (data.containsKey('hub_hlc')) {
+      context.handle(
+        _hubHlcMeta,
+        hubHlc.isAcceptableOrUnknown(data['hub_hlc']!, _hubHlcMeta),
+      );
+    }
+    if (data.containsKey('hub_rev')) {
+      context.handle(
+        _hubRevMeta,
+        hubRev.isAcceptableOrUnknown(data['hub_rev']!, _hubRevMeta),
+      );
+    }
+    if (data.containsKey('hub_dirty')) {
+      context.handle(
+        _hubDirtyMeta,
+        hubDirty.isAcceptableOrUnknown(data['hub_dirty']!, _hubDirtyMeta),
+      );
+    }
+    if (data.containsKey('hub_node')) {
+      context.handle(
+        _hubNodeMeta,
+        hubNode.isAcceptableOrUnknown(data['hub_node']!, _hubNodeMeta),
       );
     }
     if (data.containsKey('id')) {
@@ -2749,6 +3703,22 @@ class $BudgetItemsTable extends BudgetItems
         DriftSqlType.dateTime,
         data['${effectivePrefix}archived_at'],
       ),
+      hubHlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hub_hlc'],
+      ),
+      hubRev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hub_rev'],
+      ),
+      hubDirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hub_dirty'],
+      ),
+      hubNode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hub_node'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}id'],
@@ -2849,6 +3819,18 @@ class $BudgetItemsTable extends BudgetItems
 
 class BudgetItem extends DataClass implements Insertable<BudgetItem> {
   final DateTime? archivedAt;
+
+  /// Hybride Uhr der letzten Änderung; -1 = lokal geändert, noch ohne Stempel.
+  final int? hubHlc;
+
+  /// Zuletzt bekannte Server-Revision (`base_rev`), 0 = nie hochgeladen.
+  final int? hubRev;
+
+  /// Noch hochzuladen.
+  final bool? hubDirty;
+
+  /// Gerät der letzten Änderung (Gleichstand beim Zusammenführen).
+  final String? hubNode;
   final String id;
   final String categoryId;
   final String label;
@@ -2888,6 +3870,10 @@ class BudgetItem extends DataClass implements Insertable<BudgetItem> {
   final DateTime updatedAt;
   const BudgetItem({
     this.archivedAt,
+    this.hubHlc,
+    this.hubRev,
+    this.hubDirty,
+    this.hubNode,
     required this.id,
     required this.categoryId,
     required this.label,
@@ -2913,6 +3899,18 @@ class BudgetItem extends DataClass implements Insertable<BudgetItem> {
     final map = <String, Expression>{};
     if (!nullToAbsent || archivedAt != null) {
       map['archived_at'] = Variable<DateTime>(archivedAt);
+    }
+    if (!nullToAbsent || hubHlc != null) {
+      map['hub_hlc'] = Variable<int>(hubHlc);
+    }
+    if (!nullToAbsent || hubRev != null) {
+      map['hub_rev'] = Variable<int>(hubRev);
+    }
+    if (!nullToAbsent || hubDirty != null) {
+      map['hub_dirty'] = Variable<bool>(hubDirty);
+    }
+    if (!nullToAbsent || hubNode != null) {
+      map['hub_node'] = Variable<String>(hubNode);
     }
     map['id'] = Variable<String>(id);
     map['category_id'] = Variable<String>(categoryId);
@@ -2971,6 +3969,18 @@ class BudgetItem extends DataClass implements Insertable<BudgetItem> {
       archivedAt: archivedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(archivedAt),
+      hubHlc: hubHlc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubHlc),
+      hubRev: hubRev == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubRev),
+      hubDirty: hubDirty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubDirty),
+      hubNode: hubNode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubNode),
       id: Value(id),
       categoryId: Value(categoryId),
       label: Value(label),
@@ -3022,6 +4032,10 @@ class BudgetItem extends DataClass implements Insertable<BudgetItem> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return BudgetItem(
       archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
+      hubHlc: serializer.fromJson<int?>(json['hubHlc']),
+      hubRev: serializer.fromJson<int?>(json['hubRev']),
+      hubDirty: serializer.fromJson<bool?>(json['hubDirty']),
+      hubNode: serializer.fromJson<String?>(json['hubNode']),
       id: serializer.fromJson<String>(json['id']),
       categoryId: serializer.fromJson<String>(json['categoryId']),
       label: serializer.fromJson<String>(json['label']),
@@ -3056,6 +4070,10 @@ class BudgetItem extends DataClass implements Insertable<BudgetItem> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'archivedAt': serializer.toJson<DateTime?>(archivedAt),
+      'hubHlc': serializer.toJson<int?>(hubHlc),
+      'hubRev': serializer.toJson<int?>(hubRev),
+      'hubDirty': serializer.toJson<bool?>(hubDirty),
+      'hubNode': serializer.toJson<String?>(hubNode),
       'id': serializer.toJson<String>(id),
       'categoryId': serializer.toJson<String>(categoryId),
       'label': serializer.toJson<String>(label),
@@ -3084,6 +4102,10 @@ class BudgetItem extends DataClass implements Insertable<BudgetItem> {
 
   BudgetItem copyWith({
     Value<DateTime?> archivedAt = const Value.absent(),
+    Value<int?> hubHlc = const Value.absent(),
+    Value<int?> hubRev = const Value.absent(),
+    Value<bool?> hubDirty = const Value.absent(),
+    Value<String?> hubNode = const Value.absent(),
     String? id,
     String? categoryId,
     String? label,
@@ -3105,6 +4127,10 @@ class BudgetItem extends DataClass implements Insertable<BudgetItem> {
     DateTime? updatedAt,
   }) => BudgetItem(
     archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
+    hubHlc: hubHlc.present ? hubHlc.value : this.hubHlc,
+    hubRev: hubRev.present ? hubRev.value : this.hubRev,
+    hubDirty: hubDirty.present ? hubDirty.value : this.hubDirty,
+    hubNode: hubNode.present ? hubNode.value : this.hubNode,
     id: id ?? this.id,
     categoryId: categoryId ?? this.categoryId,
     label: label ?? this.label,
@@ -3140,6 +4166,10 @@ class BudgetItem extends DataClass implements Insertable<BudgetItem> {
       archivedAt: data.archivedAt.present
           ? data.archivedAt.value
           : this.archivedAt,
+      hubHlc: data.hubHlc.present ? data.hubHlc.value : this.hubHlc,
+      hubRev: data.hubRev.present ? data.hubRev.value : this.hubRev,
+      hubDirty: data.hubDirty.present ? data.hubDirty.value : this.hubDirty,
+      hubNode: data.hubNode.present ? data.hubNode.value : this.hubNode,
       id: data.id.present ? data.id.value : this.id,
       categoryId: data.categoryId.present
           ? data.categoryId.value
@@ -3182,6 +4212,10 @@ class BudgetItem extends DataClass implements Insertable<BudgetItem> {
   String toString() {
     return (StringBuffer('BudgetItem(')
           ..write('archivedAt: $archivedAt, ')
+          ..write('hubHlc: $hubHlc, ')
+          ..write('hubRev: $hubRev, ')
+          ..write('hubDirty: $hubDirty, ')
+          ..write('hubNode: $hubNode, ')
           ..write('id: $id, ')
           ..write('categoryId: $categoryId, ')
           ..write('label: $label, ')
@@ -3206,8 +4240,12 @@ class BudgetItem extends DataClass implements Insertable<BudgetItem> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     archivedAt,
+    hubHlc,
+    hubRev,
+    hubDirty,
+    hubNode,
     id,
     categoryId,
     label,
@@ -3227,12 +4265,16 @@ class BudgetItem extends DataClass implements Insertable<BudgetItem> {
     notes,
     createdAt,
     updatedAt,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is BudgetItem &&
           other.archivedAt == this.archivedAt &&
+          other.hubHlc == this.hubHlc &&
+          other.hubRev == this.hubRev &&
+          other.hubDirty == this.hubDirty &&
+          other.hubNode == this.hubNode &&
           other.id == this.id &&
           other.categoryId == this.categoryId &&
           other.label == this.label &&
@@ -3256,6 +4298,10 @@ class BudgetItem extends DataClass implements Insertable<BudgetItem> {
 
 class BudgetItemsCompanion extends UpdateCompanion<BudgetItem> {
   final Value<DateTime?> archivedAt;
+  final Value<int?> hubHlc;
+  final Value<int?> hubRev;
+  final Value<bool?> hubDirty;
+  final Value<String?> hubNode;
   final Value<String> id;
   final Value<String> categoryId;
   final Value<String> label;
@@ -3278,6 +4324,10 @@ class BudgetItemsCompanion extends UpdateCompanion<BudgetItem> {
   final Value<int> rowid;
   const BudgetItemsCompanion({
     this.archivedAt = const Value.absent(),
+    this.hubHlc = const Value.absent(),
+    this.hubRev = const Value.absent(),
+    this.hubDirty = const Value.absent(),
+    this.hubNode = const Value.absent(),
     this.id = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.label = const Value.absent(),
@@ -3301,6 +4351,10 @@ class BudgetItemsCompanion extends UpdateCompanion<BudgetItem> {
   });
   BudgetItemsCompanion.insert({
     this.archivedAt = const Value.absent(),
+    this.hubHlc = const Value.absent(),
+    this.hubRev = const Value.absent(),
+    this.hubDirty = const Value.absent(),
+    this.hubNode = const Value.absent(),
     required String id,
     required String categoryId,
     required String label,
@@ -3329,6 +4383,10 @@ class BudgetItemsCompanion extends UpdateCompanion<BudgetItem> {
        updatedAt = Value(updatedAt);
   static Insertable<BudgetItem> custom({
     Expression<DateTime>? archivedAt,
+    Expression<int>? hubHlc,
+    Expression<int>? hubRev,
+    Expression<bool>? hubDirty,
+    Expression<String>? hubNode,
     Expression<String>? id,
     Expression<String>? categoryId,
     Expression<String>? label,
@@ -3352,6 +4410,10 @@ class BudgetItemsCompanion extends UpdateCompanion<BudgetItem> {
   }) {
     return RawValuesInsertable({
       if (archivedAt != null) 'archived_at': archivedAt,
+      if (hubHlc != null) 'hub_hlc': hubHlc,
+      if (hubRev != null) 'hub_rev': hubRev,
+      if (hubDirty != null) 'hub_dirty': hubDirty,
+      if (hubNode != null) 'hub_node': hubNode,
       if (id != null) 'id': id,
       if (categoryId != null) 'category_id': categoryId,
       if (label != null) 'label': label,
@@ -3379,6 +4441,10 @@ class BudgetItemsCompanion extends UpdateCompanion<BudgetItem> {
 
   BudgetItemsCompanion copyWith({
     Value<DateTime?>? archivedAt,
+    Value<int?>? hubHlc,
+    Value<int?>? hubRev,
+    Value<bool?>? hubDirty,
+    Value<String?>? hubNode,
     Value<String>? id,
     Value<String>? categoryId,
     Value<String>? label,
@@ -3402,6 +4468,10 @@ class BudgetItemsCompanion extends UpdateCompanion<BudgetItem> {
   }) {
     return BudgetItemsCompanion(
       archivedAt: archivedAt ?? this.archivedAt,
+      hubHlc: hubHlc ?? this.hubHlc,
+      hubRev: hubRev ?? this.hubRev,
+      hubDirty: hubDirty ?? this.hubDirty,
+      hubNode: hubNode ?? this.hubNode,
       id: id ?? this.id,
       categoryId: categoryId ?? this.categoryId,
       label: label ?? this.label,
@@ -3431,6 +4501,18 @@ class BudgetItemsCompanion extends UpdateCompanion<BudgetItem> {
     final map = <String, Expression>{};
     if (archivedAt.present) {
       map['archived_at'] = Variable<DateTime>(archivedAt.value);
+    }
+    if (hubHlc.present) {
+      map['hub_hlc'] = Variable<int>(hubHlc.value);
+    }
+    if (hubRev.present) {
+      map['hub_rev'] = Variable<int>(hubRev.value);
+    }
+    if (hubDirty.present) {
+      map['hub_dirty'] = Variable<bool>(hubDirty.value);
+    }
+    if (hubNode.present) {
+      map['hub_node'] = Variable<String>(hubNode.value);
     }
     if (id.present) {
       map['id'] = Variable<String>(id.value);
@@ -3507,6 +4589,10 @@ class BudgetItemsCompanion extends UpdateCompanion<BudgetItem> {
   String toString() {
     return (StringBuffer('BudgetItemsCompanion(')
           ..write('archivedAt: $archivedAt, ')
+          ..write('hubHlc: $hubHlc, ')
+          ..write('hubRev: $hubRev, ')
+          ..write('hubDirty: $hubDirty, ')
+          ..write('hubNode: $hubNode, ')
           ..write('id: $id, ')
           ..write('categoryId: $categoryId, ')
           ..write('label: $label, ')
@@ -3538,6 +4624,53 @@ class $AppSettingsTable extends AppSettings
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $AppSettingsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _hubHlcMeta = const VerificationMeta('hubHlc');
+  @override
+  late final GeneratedColumn<int> hubHlc = GeneratedColumn<int>(
+    'hub_hlc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(-1),
+  );
+  static const VerificationMeta _hubRevMeta = const VerificationMeta('hubRev');
+  @override
+  late final GeneratedColumn<int> hubRev = GeneratedColumn<int>(
+    'hub_rev',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _hubDirtyMeta = const VerificationMeta(
+    'hubDirty',
+  );
+  @override
+  late final GeneratedColumn<bool> hubDirty = GeneratedColumn<bool>(
+    'hub_dirty',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hub_dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _hubNodeMeta = const VerificationMeta(
+    'hubNode',
+  );
+  @override
+  late final GeneratedColumn<String> hubNode = GeneratedColumn<String>(
+    'hub_node',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
@@ -3623,8 +4756,23 @@ class $AppSettingsTable extends AppSettings
         requiredDuringInsert: false,
         defaultValue: const Constant(0),
       ).withConverter<SplitMode>($AppSettingsTable.$convertersplitMode);
+  static const VerificationMeta _activeProfileIdMeta = const VerificationMeta(
+    'activeProfileId',
+  );
+  @override
+  late final GeneratedColumn<String> activeProfileId = GeneratedColumn<String>(
+    'active_profile_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
+    hubHlc,
+    hubRev,
+    hubDirty,
+    hubNode,
     id,
     onboardingCompleted,
     appLockEnabled,
@@ -3632,6 +4780,7 @@ class $AppSettingsTable extends AppSettings
     ruleWants,
     ruleSavings,
     splitMode,
+    activeProfileId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3645,6 +4794,30 @@ class $AppSettingsTable extends AppSettings
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('hub_hlc')) {
+      context.handle(
+        _hubHlcMeta,
+        hubHlc.isAcceptableOrUnknown(data['hub_hlc']!, _hubHlcMeta),
+      );
+    }
+    if (data.containsKey('hub_rev')) {
+      context.handle(
+        _hubRevMeta,
+        hubRev.isAcceptableOrUnknown(data['hub_rev']!, _hubRevMeta),
+      );
+    }
+    if (data.containsKey('hub_dirty')) {
+      context.handle(
+        _hubDirtyMeta,
+        hubDirty.isAcceptableOrUnknown(data['hub_dirty']!, _hubDirtyMeta),
+      );
+    }
+    if (data.containsKey('hub_node')) {
+      context.handle(
+        _hubNodeMeta,
+        hubNode.isAcceptableOrUnknown(data['hub_node']!, _hubNodeMeta),
+      );
+    }
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
@@ -3687,6 +4860,15 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('active_profile_id')) {
+      context.handle(
+        _activeProfileIdMeta,
+        activeProfileId.isAcceptableOrUnknown(
+          data['active_profile_id']!,
+          _activeProfileIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3696,6 +4878,22 @@ class $AppSettingsTable extends AppSettings
   AppSetting map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return AppSetting(
+      hubHlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hub_hlc'],
+      ),
+      hubRev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hub_rev'],
+      ),
+      hubDirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hub_dirty'],
+      ),
+      hubNode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hub_node'],
+      ),
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
@@ -3726,6 +4924,10 @@ class $AppSettingsTable extends AppSettings
           data['${effectivePrefix}split_mode'],
         )!,
       ),
+      activeProfileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}active_profile_id'],
+      ),
     );
   }
 
@@ -3739,6 +4941,17 @@ class $AppSettingsTable extends AppSettings
 }
 
 class AppSetting extends DataClass implements Insertable<AppSetting> {
+  /// Hybride Uhr der letzten Änderung; -1 = lokal geändert, noch ohne Stempel.
+  final int? hubHlc;
+
+  /// Zuletzt bekannte Server-Revision (`base_rev`), 0 = nie hochgeladen.
+  final int? hubRev;
+
+  /// Noch hochzuladen.
+  final bool? hubDirty;
+
+  /// Gerät der letzten Änderung (Gleichstand beim Zusammenführen).
+  final String? hubNode;
   final int id;
   final bool onboardingCompleted;
   final bool appLockEnabled;
@@ -3748,7 +4961,14 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   final int ruleWants;
   final int ruleSavings;
   final SplitMode splitMode;
+
+  /// Eigenes Profil auf diesem Gerät („Das bin ich“).
+  final String? activeProfileId;
   const AppSetting({
+    this.hubHlc,
+    this.hubRev,
+    this.hubDirty,
+    this.hubNode,
     required this.id,
     required this.onboardingCompleted,
     required this.appLockEnabled,
@@ -3756,10 +4976,23 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     required this.ruleWants,
     required this.ruleSavings,
     required this.splitMode,
+    this.activeProfileId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (!nullToAbsent || hubHlc != null) {
+      map['hub_hlc'] = Variable<int>(hubHlc);
+    }
+    if (!nullToAbsent || hubRev != null) {
+      map['hub_rev'] = Variable<int>(hubRev);
+    }
+    if (!nullToAbsent || hubDirty != null) {
+      map['hub_dirty'] = Variable<bool>(hubDirty);
+    }
+    if (!nullToAbsent || hubNode != null) {
+      map['hub_node'] = Variable<String>(hubNode);
+    }
     map['id'] = Variable<int>(id);
     map['onboarding_completed'] = Variable<bool>(onboardingCompleted);
     map['app_lock_enabled'] = Variable<bool>(appLockEnabled);
@@ -3771,11 +5004,26 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
         $AppSettingsTable.$convertersplitMode.toSql(splitMode),
       );
     }
+    if (!nullToAbsent || activeProfileId != null) {
+      map['active_profile_id'] = Variable<String>(activeProfileId);
+    }
     return map;
   }
 
   AppSettingsCompanion toCompanion(bool nullToAbsent) {
     return AppSettingsCompanion(
+      hubHlc: hubHlc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubHlc),
+      hubRev: hubRev == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubRev),
+      hubDirty: hubDirty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubDirty),
+      hubNode: hubNode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubNode),
       id: Value(id),
       onboardingCompleted: Value(onboardingCompleted),
       appLockEnabled: Value(appLockEnabled),
@@ -3783,6 +5031,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       ruleWants: Value(ruleWants),
       ruleSavings: Value(ruleSavings),
       splitMode: Value(splitMode),
+      activeProfileId: activeProfileId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(activeProfileId),
     );
   }
 
@@ -3792,6 +5043,10 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return AppSetting(
+      hubHlc: serializer.fromJson<int?>(json['hubHlc']),
+      hubRev: serializer.fromJson<int?>(json['hubRev']),
+      hubDirty: serializer.fromJson<bool?>(json['hubDirty']),
+      hubNode: serializer.fromJson<String?>(json['hubNode']),
       id: serializer.fromJson<int>(json['id']),
       onboardingCompleted: serializer.fromJson<bool>(
         json['onboardingCompleted'],
@@ -3803,12 +5058,17 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       splitMode: $AppSettingsTable.$convertersplitMode.fromJson(
         serializer.fromJson<int>(json['splitMode']),
       ),
+      activeProfileId: serializer.fromJson<String?>(json['activeProfileId']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'hubHlc': serializer.toJson<int?>(hubHlc),
+      'hubRev': serializer.toJson<int?>(hubRev),
+      'hubDirty': serializer.toJson<bool?>(hubDirty),
+      'hubNode': serializer.toJson<String?>(hubNode),
       'id': serializer.toJson<int>(id),
       'onboardingCompleted': serializer.toJson<bool>(onboardingCompleted),
       'appLockEnabled': serializer.toJson<bool>(appLockEnabled),
@@ -3818,10 +5078,15 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       'splitMode': serializer.toJson<int>(
         $AppSettingsTable.$convertersplitMode.toJson(splitMode),
       ),
+      'activeProfileId': serializer.toJson<String?>(activeProfileId),
     };
   }
 
   AppSetting copyWith({
+    Value<int?> hubHlc = const Value.absent(),
+    Value<int?> hubRev = const Value.absent(),
+    Value<bool?> hubDirty = const Value.absent(),
+    Value<String?> hubNode = const Value.absent(),
     int? id,
     bool? onboardingCompleted,
     bool? appLockEnabled,
@@ -3829,7 +5094,12 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     int? ruleWants,
     int? ruleSavings,
     SplitMode? splitMode,
+    Value<String?> activeProfileId = const Value.absent(),
   }) => AppSetting(
+    hubHlc: hubHlc.present ? hubHlc.value : this.hubHlc,
+    hubRev: hubRev.present ? hubRev.value : this.hubRev,
+    hubDirty: hubDirty.present ? hubDirty.value : this.hubDirty,
+    hubNode: hubNode.present ? hubNode.value : this.hubNode,
     id: id ?? this.id,
     onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
     appLockEnabled: appLockEnabled ?? this.appLockEnabled,
@@ -3837,9 +5107,16 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     ruleWants: ruleWants ?? this.ruleWants,
     ruleSavings: ruleSavings ?? this.ruleSavings,
     splitMode: splitMode ?? this.splitMode,
+    activeProfileId: activeProfileId.present
+        ? activeProfileId.value
+        : this.activeProfileId,
   );
   AppSetting copyWithCompanion(AppSettingsCompanion data) {
     return AppSetting(
+      hubHlc: data.hubHlc.present ? data.hubHlc.value : this.hubHlc,
+      hubRev: data.hubRev.present ? data.hubRev.value : this.hubRev,
+      hubDirty: data.hubDirty.present ? data.hubDirty.value : this.hubDirty,
+      hubNode: data.hubNode.present ? data.hubNode.value : this.hubNode,
       id: data.id.present ? data.id.value : this.id,
       onboardingCompleted: data.onboardingCompleted.present
           ? data.onboardingCompleted.value
@@ -3853,25 +5130,37 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           ? data.ruleSavings.value
           : this.ruleSavings,
       splitMode: data.splitMode.present ? data.splitMode.value : this.splitMode,
+      activeProfileId: data.activeProfileId.present
+          ? data.activeProfileId.value
+          : this.activeProfileId,
     );
   }
 
   @override
   String toString() {
     return (StringBuffer('AppSetting(')
+          ..write('hubHlc: $hubHlc, ')
+          ..write('hubRev: $hubRev, ')
+          ..write('hubDirty: $hubDirty, ')
+          ..write('hubNode: $hubNode, ')
           ..write('id: $id, ')
           ..write('onboardingCompleted: $onboardingCompleted, ')
           ..write('appLockEnabled: $appLockEnabled, ')
           ..write('ruleNeeds: $ruleNeeds, ')
           ..write('ruleWants: $ruleWants, ')
           ..write('ruleSavings: $ruleSavings, ')
-          ..write('splitMode: $splitMode')
+          ..write('splitMode: $splitMode, ')
+          ..write('activeProfileId: $activeProfileId')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode => Object.hash(
+    hubHlc,
+    hubRev,
+    hubDirty,
+    hubNode,
     id,
     onboardingCompleted,
     appLockEnabled,
@@ -3879,21 +5168,31 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     ruleWants,
     ruleSavings,
     splitMode,
+    activeProfileId,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is AppSetting &&
+          other.hubHlc == this.hubHlc &&
+          other.hubRev == this.hubRev &&
+          other.hubDirty == this.hubDirty &&
+          other.hubNode == this.hubNode &&
           other.id == this.id &&
           other.onboardingCompleted == this.onboardingCompleted &&
           other.appLockEnabled == this.appLockEnabled &&
           other.ruleNeeds == this.ruleNeeds &&
           other.ruleWants == this.ruleWants &&
           other.ruleSavings == this.ruleSavings &&
-          other.splitMode == this.splitMode);
+          other.splitMode == this.splitMode &&
+          other.activeProfileId == this.activeProfileId);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
+  final Value<int?> hubHlc;
+  final Value<int?> hubRev;
+  final Value<bool?> hubDirty;
+  final Value<String?> hubNode;
   final Value<int> id;
   final Value<bool> onboardingCompleted;
   final Value<bool> appLockEnabled;
@@ -3901,7 +5200,12 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   final Value<int> ruleWants;
   final Value<int> ruleSavings;
   final Value<SplitMode> splitMode;
+  final Value<String?> activeProfileId;
   const AppSettingsCompanion({
+    this.hubHlc = const Value.absent(),
+    this.hubRev = const Value.absent(),
+    this.hubDirty = const Value.absent(),
+    this.hubNode = const Value.absent(),
     this.id = const Value.absent(),
     this.onboardingCompleted = const Value.absent(),
     this.appLockEnabled = const Value.absent(),
@@ -3909,8 +5213,13 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.ruleWants = const Value.absent(),
     this.ruleSavings = const Value.absent(),
     this.splitMode = const Value.absent(),
+    this.activeProfileId = const Value.absent(),
   });
   AppSettingsCompanion.insert({
+    this.hubHlc = const Value.absent(),
+    this.hubRev = const Value.absent(),
+    this.hubDirty = const Value.absent(),
+    this.hubNode = const Value.absent(),
     this.id = const Value.absent(),
     this.onboardingCompleted = const Value.absent(),
     this.appLockEnabled = const Value.absent(),
@@ -3918,8 +5227,13 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.ruleWants = const Value.absent(),
     this.ruleSavings = const Value.absent(),
     this.splitMode = const Value.absent(),
+    this.activeProfileId = const Value.absent(),
   });
   static Insertable<AppSetting> custom({
+    Expression<int>? hubHlc,
+    Expression<int>? hubRev,
+    Expression<bool>? hubDirty,
+    Expression<String>? hubNode,
     Expression<int>? id,
     Expression<bool>? onboardingCompleted,
     Expression<bool>? appLockEnabled,
@@ -3927,8 +5241,13 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Expression<int>? ruleWants,
     Expression<int>? ruleSavings,
     Expression<int>? splitMode,
+    Expression<String>? activeProfileId,
   }) {
     return RawValuesInsertable({
+      if (hubHlc != null) 'hub_hlc': hubHlc,
+      if (hubRev != null) 'hub_rev': hubRev,
+      if (hubDirty != null) 'hub_dirty': hubDirty,
+      if (hubNode != null) 'hub_node': hubNode,
       if (id != null) 'id': id,
       if (onboardingCompleted != null)
         'onboarding_completed': onboardingCompleted,
@@ -3937,10 +5256,15 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       if (ruleWants != null) 'rule_wants': ruleWants,
       if (ruleSavings != null) 'rule_savings': ruleSavings,
       if (splitMode != null) 'split_mode': splitMode,
+      if (activeProfileId != null) 'active_profile_id': activeProfileId,
     });
   }
 
   AppSettingsCompanion copyWith({
+    Value<int?>? hubHlc,
+    Value<int?>? hubRev,
+    Value<bool?>? hubDirty,
+    Value<String?>? hubNode,
     Value<int>? id,
     Value<bool>? onboardingCompleted,
     Value<bool>? appLockEnabled,
@@ -3948,8 +5272,13 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Value<int>? ruleWants,
     Value<int>? ruleSavings,
     Value<SplitMode>? splitMode,
+    Value<String?>? activeProfileId,
   }) {
     return AppSettingsCompanion(
+      hubHlc: hubHlc ?? this.hubHlc,
+      hubRev: hubRev ?? this.hubRev,
+      hubDirty: hubDirty ?? this.hubDirty,
+      hubNode: hubNode ?? this.hubNode,
       id: id ?? this.id,
       onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       appLockEnabled: appLockEnabled ?? this.appLockEnabled,
@@ -3957,12 +5286,25 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       ruleWants: ruleWants ?? this.ruleWants,
       ruleSavings: ruleSavings ?? this.ruleSavings,
       splitMode: splitMode ?? this.splitMode,
+      activeProfileId: activeProfileId ?? this.activeProfileId,
     );
   }
 
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (hubHlc.present) {
+      map['hub_hlc'] = Variable<int>(hubHlc.value);
+    }
+    if (hubRev.present) {
+      map['hub_rev'] = Variable<int>(hubRev.value);
+    }
+    if (hubDirty.present) {
+      map['hub_dirty'] = Variable<bool>(hubDirty.value);
+    }
+    if (hubNode.present) {
+      map['hub_node'] = Variable<String>(hubNode.value);
+    }
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
@@ -3986,19 +5328,2033 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
         $AppSettingsTable.$convertersplitMode.toSql(splitMode.value),
       );
     }
+    if (activeProfileId.present) {
+      map['active_profile_id'] = Variable<String>(activeProfileId.value);
+    }
     return map;
   }
 
   @override
   String toString() {
     return (StringBuffer('AppSettingsCompanion(')
+          ..write('hubHlc: $hubHlc, ')
+          ..write('hubRev: $hubRev, ')
+          ..write('hubDirty: $hubDirty, ')
+          ..write('hubNode: $hubNode, ')
           ..write('id: $id, ')
           ..write('onboardingCompleted: $onboardingCompleted, ')
           ..write('appLockEnabled: $appLockEnabled, ')
           ..write('ruleNeeds: $ruleNeeds, ')
           ..write('ruleWants: $ruleWants, ')
           ..write('ruleSavings: $ruleSavings, ')
-          ..write('splitMode: $splitMode')
+          ..write('splitMode: $splitMode, ')
+          ..write('activeProfileId: $activeProfileId')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ProfilesTable extends Profiles with TableInfo<$ProfilesTable, Profile> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ProfilesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _archivedAtMeta = const VerificationMeta(
+    'archivedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> archivedAt = GeneratedColumn<DateTime>(
+    'archived_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hubHlcMeta = const VerificationMeta('hubHlc');
+  @override
+  late final GeneratedColumn<int> hubHlc = GeneratedColumn<int>(
+    'hub_hlc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(-1),
+  );
+  static const VerificationMeta _hubRevMeta = const VerificationMeta('hubRev');
+  @override
+  late final GeneratedColumn<int> hubRev = GeneratedColumn<int>(
+    'hub_rev',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _hubDirtyMeta = const VerificationMeta(
+    'hubDirty',
+  );
+  @override
+  late final GeneratedColumn<bool> hubDirty = GeneratedColumn<bool>(
+    'hub_dirty',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("hub_dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _hubNodeMeta = const VerificationMeta(
+    'hubNode',
+  );
+  @override
+  late final GeneratedColumn<String> hubNode = GeneratedColumn<String>(
+    'hub_node',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shortMeta = const VerificationMeta('short');
+  @override
+  late final GeneratedColumn<String> short = GeneratedColumn<String>(
+    'short',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _colorIndexMeta = const VerificationMeta(
+    'colorIndex',
+  );
+  @override
+  late final GeneratedColumn<int> colorIndex = GeneratedColumn<int>(
+    'color_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<ProfileKind, int> kind =
+      GeneratedColumn<int>(
+        'kind',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      ).withConverter<ProfileKind>($ProfilesTable.$converterkind);
+  static const VerificationMeta _birthYearMeta = const VerificationMeta(
+    'birthYear',
+  );
+  @override
+  late final GeneratedColumn<int> birthYear = GeneratedColumn<int>(
+    'birth_year',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hubExtraMeta = const VerificationMeta(
+    'hubExtra',
+  );
+  @override
+  late final GeneratedColumn<String> hubExtra = GeneratedColumn<String>(
+    'hub_extra',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    archivedAt,
+    hubHlc,
+    hubRev,
+    hubDirty,
+    hubNode,
+    id,
+    name,
+    short,
+    colorIndex,
+    kind,
+    birthYear,
+    userId,
+    hubExtra,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'profiles';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Profile> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('archived_at')) {
+      context.handle(
+        _archivedAtMeta,
+        archivedAt.isAcceptableOrUnknown(data['archived_at']!, _archivedAtMeta),
+      );
+    }
+    if (data.containsKey('hub_hlc')) {
+      context.handle(
+        _hubHlcMeta,
+        hubHlc.isAcceptableOrUnknown(data['hub_hlc']!, _hubHlcMeta),
+      );
+    }
+    if (data.containsKey('hub_rev')) {
+      context.handle(
+        _hubRevMeta,
+        hubRev.isAcceptableOrUnknown(data['hub_rev']!, _hubRevMeta),
+      );
+    }
+    if (data.containsKey('hub_dirty')) {
+      context.handle(
+        _hubDirtyMeta,
+        hubDirty.isAcceptableOrUnknown(data['hub_dirty']!, _hubDirtyMeta),
+      );
+    }
+    if (data.containsKey('hub_node')) {
+      context.handle(
+        _hubNodeMeta,
+        hubNode.isAcceptableOrUnknown(data['hub_node']!, _hubNodeMeta),
+      );
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('short')) {
+      context.handle(
+        _shortMeta,
+        short.isAcceptableOrUnknown(data['short']!, _shortMeta),
+      );
+    }
+    if (data.containsKey('color_index')) {
+      context.handle(
+        _colorIndexMeta,
+        colorIndex.isAcceptableOrUnknown(data['color_index']!, _colorIndexMeta),
+      );
+    }
+    if (data.containsKey('birth_year')) {
+      context.handle(
+        _birthYearMeta,
+        birthYear.isAcceptableOrUnknown(data['birth_year']!, _birthYearMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('hub_extra')) {
+      context.handle(
+        _hubExtraMeta,
+        hubExtra.isAcceptableOrUnknown(data['hub_extra']!, _hubExtraMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Profile map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Profile(
+      archivedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}archived_at'],
+      ),
+      hubHlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hub_hlc'],
+      ),
+      hubRev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}hub_rev'],
+      ),
+      hubDirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}hub_dirty'],
+      ),
+      hubNode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hub_node'],
+      ),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      short: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}short'],
+      ),
+      colorIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}color_index'],
+      )!,
+      kind: $ProfilesTable.$converterkind.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}kind'],
+        )!,
+      ),
+      birthYear: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}birth_year'],
+      ),
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
+      hubExtra: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hub_extra'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ProfilesTable createAlias(String alias) {
+    return $ProfilesTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<ProfileKind, int, int> $converterkind =
+      const EnumIndexConverter<ProfileKind>(ProfileKind.values);
+}
+
+class Profile extends DataClass implements Insertable<Profile> {
+  final DateTime? archivedAt;
+
+  /// Hybride Uhr der letzten Änderung; -1 = lokal geändert, noch ohne Stempel.
+  final int? hubHlc;
+
+  /// Zuletzt bekannte Server-Revision (`base_rev`), 0 = nie hochgeladen.
+  final int? hubRev;
+
+  /// Noch hochzuladen.
+  final bool? hubDirty;
+
+  /// Gerät der letzten Änderung (Gleichstand beim Zusammenführen).
+  final String? hubNode;
+
+  /// UUID (Profil-ID, auch in den anderen Apps).
+  final String id;
+  final String name;
+
+  /// Kürzel/Initialen, optional.
+  final String? short;
+  final int colorIndex;
+  final ProfileKind kind;
+  final int? birthYear;
+
+  /// Konto des Profils (`usr_…`), `null` = verwaltetes Profil.
+  final String? userId;
+
+  /// Unbekannte Felder anderer Apps (JSON), damit sie beim Hochladen
+  /// erhalten bleiben.
+  final String? hubExtra;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const Profile({
+    this.archivedAt,
+    this.hubHlc,
+    this.hubRev,
+    this.hubDirty,
+    this.hubNode,
+    required this.id,
+    required this.name,
+    this.short,
+    required this.colorIndex,
+    required this.kind,
+    this.birthYear,
+    this.userId,
+    this.hubExtra,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (!nullToAbsent || archivedAt != null) {
+      map['archived_at'] = Variable<DateTime>(archivedAt);
+    }
+    if (!nullToAbsent || hubHlc != null) {
+      map['hub_hlc'] = Variable<int>(hubHlc);
+    }
+    if (!nullToAbsent || hubRev != null) {
+      map['hub_rev'] = Variable<int>(hubRev);
+    }
+    if (!nullToAbsent || hubDirty != null) {
+      map['hub_dirty'] = Variable<bool>(hubDirty);
+    }
+    if (!nullToAbsent || hubNode != null) {
+      map['hub_node'] = Variable<String>(hubNode);
+    }
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || short != null) {
+      map['short'] = Variable<String>(short);
+    }
+    map['color_index'] = Variable<int>(colorIndex);
+    {
+      map['kind'] = Variable<int>($ProfilesTable.$converterkind.toSql(kind));
+    }
+    if (!nullToAbsent || birthYear != null) {
+      map['birth_year'] = Variable<int>(birthYear);
+    }
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
+    if (!nullToAbsent || hubExtra != null) {
+      map['hub_extra'] = Variable<String>(hubExtra);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  ProfilesCompanion toCompanion(bool nullToAbsent) {
+    return ProfilesCompanion(
+      archivedAt: archivedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(archivedAt),
+      hubHlc: hubHlc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubHlc),
+      hubRev: hubRev == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubRev),
+      hubDirty: hubDirty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubDirty),
+      hubNode: hubNode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubNode),
+      id: Value(id),
+      name: Value(name),
+      short: short == null && nullToAbsent
+          ? const Value.absent()
+          : Value(short),
+      colorIndex: Value(colorIndex),
+      kind: Value(kind),
+      birthYear: birthYear == null && nullToAbsent
+          ? const Value.absent()
+          : Value(birthYear),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      hubExtra: hubExtra == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hubExtra),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory Profile.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Profile(
+      archivedAt: serializer.fromJson<DateTime?>(json['archivedAt']),
+      hubHlc: serializer.fromJson<int?>(json['hubHlc']),
+      hubRev: serializer.fromJson<int?>(json['hubRev']),
+      hubDirty: serializer.fromJson<bool?>(json['hubDirty']),
+      hubNode: serializer.fromJson<String?>(json['hubNode']),
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      short: serializer.fromJson<String?>(json['short']),
+      colorIndex: serializer.fromJson<int>(json['colorIndex']),
+      kind: $ProfilesTable.$converterkind.fromJson(
+        serializer.fromJson<int>(json['kind']),
+      ),
+      birthYear: serializer.fromJson<int?>(json['birthYear']),
+      userId: serializer.fromJson<String?>(json['userId']),
+      hubExtra: serializer.fromJson<String?>(json['hubExtra']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'archivedAt': serializer.toJson<DateTime?>(archivedAt),
+      'hubHlc': serializer.toJson<int?>(hubHlc),
+      'hubRev': serializer.toJson<int?>(hubRev),
+      'hubDirty': serializer.toJson<bool?>(hubDirty),
+      'hubNode': serializer.toJson<String?>(hubNode),
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'short': serializer.toJson<String?>(short),
+      'colorIndex': serializer.toJson<int>(colorIndex),
+      'kind': serializer.toJson<int>(
+        $ProfilesTable.$converterkind.toJson(kind),
+      ),
+      'birthYear': serializer.toJson<int?>(birthYear),
+      'userId': serializer.toJson<String?>(userId),
+      'hubExtra': serializer.toJson<String?>(hubExtra),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  Profile copyWith({
+    Value<DateTime?> archivedAt = const Value.absent(),
+    Value<int?> hubHlc = const Value.absent(),
+    Value<int?> hubRev = const Value.absent(),
+    Value<bool?> hubDirty = const Value.absent(),
+    Value<String?> hubNode = const Value.absent(),
+    String? id,
+    String? name,
+    Value<String?> short = const Value.absent(),
+    int? colorIndex,
+    ProfileKind? kind,
+    Value<int?> birthYear = const Value.absent(),
+    Value<String?> userId = const Value.absent(),
+    Value<String?> hubExtra = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => Profile(
+    archivedAt: archivedAt.present ? archivedAt.value : this.archivedAt,
+    hubHlc: hubHlc.present ? hubHlc.value : this.hubHlc,
+    hubRev: hubRev.present ? hubRev.value : this.hubRev,
+    hubDirty: hubDirty.present ? hubDirty.value : this.hubDirty,
+    hubNode: hubNode.present ? hubNode.value : this.hubNode,
+    id: id ?? this.id,
+    name: name ?? this.name,
+    short: short.present ? short.value : this.short,
+    colorIndex: colorIndex ?? this.colorIndex,
+    kind: kind ?? this.kind,
+    birthYear: birthYear.present ? birthYear.value : this.birthYear,
+    userId: userId.present ? userId.value : this.userId,
+    hubExtra: hubExtra.present ? hubExtra.value : this.hubExtra,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  Profile copyWithCompanion(ProfilesCompanion data) {
+    return Profile(
+      archivedAt: data.archivedAt.present
+          ? data.archivedAt.value
+          : this.archivedAt,
+      hubHlc: data.hubHlc.present ? data.hubHlc.value : this.hubHlc,
+      hubRev: data.hubRev.present ? data.hubRev.value : this.hubRev,
+      hubDirty: data.hubDirty.present ? data.hubDirty.value : this.hubDirty,
+      hubNode: data.hubNode.present ? data.hubNode.value : this.hubNode,
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      short: data.short.present ? data.short.value : this.short,
+      colorIndex: data.colorIndex.present
+          ? data.colorIndex.value
+          : this.colorIndex,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      birthYear: data.birthYear.present ? data.birthYear.value : this.birthYear,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      hubExtra: data.hubExtra.present ? data.hubExtra.value : this.hubExtra,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Profile(')
+          ..write('archivedAt: $archivedAt, ')
+          ..write('hubHlc: $hubHlc, ')
+          ..write('hubRev: $hubRev, ')
+          ..write('hubDirty: $hubDirty, ')
+          ..write('hubNode: $hubNode, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('short: $short, ')
+          ..write('colorIndex: $colorIndex, ')
+          ..write('kind: $kind, ')
+          ..write('birthYear: $birthYear, ')
+          ..write('userId: $userId, ')
+          ..write('hubExtra: $hubExtra, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    archivedAt,
+    hubHlc,
+    hubRev,
+    hubDirty,
+    hubNode,
+    id,
+    name,
+    short,
+    colorIndex,
+    kind,
+    birthYear,
+    userId,
+    hubExtra,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Profile &&
+          other.archivedAt == this.archivedAt &&
+          other.hubHlc == this.hubHlc &&
+          other.hubRev == this.hubRev &&
+          other.hubDirty == this.hubDirty &&
+          other.hubNode == this.hubNode &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.short == this.short &&
+          other.colorIndex == this.colorIndex &&
+          other.kind == this.kind &&
+          other.birthYear == this.birthYear &&
+          other.userId == this.userId &&
+          other.hubExtra == this.hubExtra &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class ProfilesCompanion extends UpdateCompanion<Profile> {
+  final Value<DateTime?> archivedAt;
+  final Value<int?> hubHlc;
+  final Value<int?> hubRev;
+  final Value<bool?> hubDirty;
+  final Value<String?> hubNode;
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String?> short;
+  final Value<int> colorIndex;
+  final Value<ProfileKind> kind;
+  final Value<int?> birthYear;
+  final Value<String?> userId;
+  final Value<String?> hubExtra;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const ProfilesCompanion({
+    this.archivedAt = const Value.absent(),
+    this.hubHlc = const Value.absent(),
+    this.hubRev = const Value.absent(),
+    this.hubDirty = const Value.absent(),
+    this.hubNode = const Value.absent(),
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.short = const Value.absent(),
+    this.colorIndex = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.birthYear = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.hubExtra = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ProfilesCompanion.insert({
+    this.archivedAt = const Value.absent(),
+    this.hubHlc = const Value.absent(),
+    this.hubRev = const Value.absent(),
+    this.hubDirty = const Value.absent(),
+    this.hubNode = const Value.absent(),
+    required String id,
+    required String name,
+    this.short = const Value.absent(),
+    this.colorIndex = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.birthYear = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.hubExtra = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<Profile> custom({
+    Expression<DateTime>? archivedAt,
+    Expression<int>? hubHlc,
+    Expression<int>? hubRev,
+    Expression<bool>? hubDirty,
+    Expression<String>? hubNode,
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? short,
+    Expression<int>? colorIndex,
+    Expression<int>? kind,
+    Expression<int>? birthYear,
+    Expression<String>? userId,
+    Expression<String>? hubExtra,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (archivedAt != null) 'archived_at': archivedAt,
+      if (hubHlc != null) 'hub_hlc': hubHlc,
+      if (hubRev != null) 'hub_rev': hubRev,
+      if (hubDirty != null) 'hub_dirty': hubDirty,
+      if (hubNode != null) 'hub_node': hubNode,
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (short != null) 'short': short,
+      if (colorIndex != null) 'color_index': colorIndex,
+      if (kind != null) 'kind': kind,
+      if (birthYear != null) 'birth_year': birthYear,
+      if (userId != null) 'user_id': userId,
+      if (hubExtra != null) 'hub_extra': hubExtra,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ProfilesCompanion copyWith({
+    Value<DateTime?>? archivedAt,
+    Value<int?>? hubHlc,
+    Value<int?>? hubRev,
+    Value<bool?>? hubDirty,
+    Value<String?>? hubNode,
+    Value<String>? id,
+    Value<String>? name,
+    Value<String?>? short,
+    Value<int>? colorIndex,
+    Value<ProfileKind>? kind,
+    Value<int?>? birthYear,
+    Value<String?>? userId,
+    Value<String?>? hubExtra,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return ProfilesCompanion(
+      archivedAt: archivedAt ?? this.archivedAt,
+      hubHlc: hubHlc ?? this.hubHlc,
+      hubRev: hubRev ?? this.hubRev,
+      hubDirty: hubDirty ?? this.hubDirty,
+      hubNode: hubNode ?? this.hubNode,
+      id: id ?? this.id,
+      name: name ?? this.name,
+      short: short ?? this.short,
+      colorIndex: colorIndex ?? this.colorIndex,
+      kind: kind ?? this.kind,
+      birthYear: birthYear ?? this.birthYear,
+      userId: userId ?? this.userId,
+      hubExtra: hubExtra ?? this.hubExtra,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (archivedAt.present) {
+      map['archived_at'] = Variable<DateTime>(archivedAt.value);
+    }
+    if (hubHlc.present) {
+      map['hub_hlc'] = Variable<int>(hubHlc.value);
+    }
+    if (hubRev.present) {
+      map['hub_rev'] = Variable<int>(hubRev.value);
+    }
+    if (hubDirty.present) {
+      map['hub_dirty'] = Variable<bool>(hubDirty.value);
+    }
+    if (hubNode.present) {
+      map['hub_node'] = Variable<String>(hubNode.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (short.present) {
+      map['short'] = Variable<String>(short.value);
+    }
+    if (colorIndex.present) {
+      map['color_index'] = Variable<int>(colorIndex.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<int>(
+        $ProfilesTable.$converterkind.toSql(kind.value),
+      );
+    }
+    if (birthYear.present) {
+      map['birth_year'] = Variable<int>(birthYear.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (hubExtra.present) {
+      map['hub_extra'] = Variable<String>(hubExtra.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ProfilesCompanion(')
+          ..write('archivedAt: $archivedAt, ')
+          ..write('hubHlc: $hubHlc, ')
+          ..write('hubRev: $hubRev, ')
+          ..write('hubDirty: $hubDirty, ')
+          ..write('hubNode: $hubNode, ')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('short: $short, ')
+          ..write('colorIndex: $colorIndex, ')
+          ..write('kind: $kind, ')
+          ..write('birthYear: $birthYear, ')
+          ..write('userId: $userId, ')
+          ..write('hubExtra: $hubExtra, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HubConfigTable extends HubConfig
+    with TableInfo<$HubConfigTable, HubConfigData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HubConfigTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _accountMeta = const VerificationMeta(
+    'account',
+  );
+  @override
+  late final GeneratedColumn<String> account = GeneratedColumn<String>(
+    'account',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _familyIdMeta = const VerificationMeta(
+    'familyId',
+  );
+  @override
+  late final GeneratedColumn<String> familyId = GeneratedColumn<String>(
+    'family_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _shareWithFamilyMeta = const VerificationMeta(
+    'shareWithFamily',
+  );
+  @override
+  late final GeneratedColumn<bool> shareWithFamily = GeneratedColumn<bool>(
+    'share_with_family',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("share_with_family" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _budgetSpaceIdMeta = const VerificationMeta(
+    'budgetSpaceId',
+  );
+  @override
+  late final GeneratedColumn<String> budgetSpaceId = GeneratedColumn<String>(
+    'budget_space_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _profileSpaceIdMeta = const VerificationMeta(
+    'profileSpaceId',
+  );
+  @override
+  late final GeneratedColumn<String> profileSpaceId = GeneratedColumn<String>(
+    'profile_space_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _familyNameMeta = const VerificationMeta(
+    'familyName',
+  );
+  @override
+  late final GeneratedColumn<String> familyName = GeneratedColumn<String>(
+    'family_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _familyNameHlcMeta = const VerificationMeta(
+    'familyNameHlc',
+  );
+  @override
+  late final GeneratedColumn<int> familyNameHlc = GeneratedColumn<int>(
+    'family_name_hlc',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _familyNameRevMeta = const VerificationMeta(
+    'familyNameRev',
+  );
+  @override
+  late final GeneratedColumn<int> familyNameRev = GeneratedColumn<int>(
+    'family_name_rev',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _familyNameNodeMeta = const VerificationMeta(
+    'familyNameNode',
+  );
+  @override
+  late final GeneratedColumn<String> familyNameNode = GeneratedColumn<String>(
+    'family_name_node',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _familyNameDirtyMeta = const VerificationMeta(
+    'familyNameDirty',
+  );
+  @override
+  late final GeneratedColumn<bool> familyNameDirty = GeneratedColumn<bool>(
+    'family_name_dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("family_name_dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _profilesMergedMeta = const VerificationMeta(
+    'profilesMerged',
+  );
+  @override
+  late final GeneratedColumn<bool> profilesMerged = GeneratedColumn<bool>(
+    'profiles_merged',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("profiles_merged" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _aiEnabledMeta = const VerificationMeta(
+    'aiEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> aiEnabled = GeneratedColumn<bool>(
+    'ai_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("ai_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _lastSyncAtMeta = const VerificationMeta(
+    'lastSyncAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncAt = GeneratedColumn<DateTime>(
+    'last_sync_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastErrorMeta = const VerificationMeta(
+    'lastError',
+  );
+  @override
+  late final GeneratedColumn<String> lastError = GeneratedColumn<String>(
+    'last_error',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    account,
+    familyId,
+    shareWithFamily,
+    budgetSpaceId,
+    profileSpaceId,
+    familyName,
+    familyNameHlc,
+    familyNameRev,
+    familyNameNode,
+    familyNameDirty,
+    profilesMerged,
+    aiEnabled,
+    lastSyncAt,
+    lastError,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'hub_config';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HubConfigData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('account')) {
+      context.handle(
+        _accountMeta,
+        account.isAcceptableOrUnknown(data['account']!, _accountMeta),
+      );
+    }
+    if (data.containsKey('family_id')) {
+      context.handle(
+        _familyIdMeta,
+        familyId.isAcceptableOrUnknown(data['family_id']!, _familyIdMeta),
+      );
+    }
+    if (data.containsKey('share_with_family')) {
+      context.handle(
+        _shareWithFamilyMeta,
+        shareWithFamily.isAcceptableOrUnknown(
+          data['share_with_family']!,
+          _shareWithFamilyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('budget_space_id')) {
+      context.handle(
+        _budgetSpaceIdMeta,
+        budgetSpaceId.isAcceptableOrUnknown(
+          data['budget_space_id']!,
+          _budgetSpaceIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('profile_space_id')) {
+      context.handle(
+        _profileSpaceIdMeta,
+        profileSpaceId.isAcceptableOrUnknown(
+          data['profile_space_id']!,
+          _profileSpaceIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('family_name')) {
+      context.handle(
+        _familyNameMeta,
+        familyName.isAcceptableOrUnknown(data['family_name']!, _familyNameMeta),
+      );
+    }
+    if (data.containsKey('family_name_hlc')) {
+      context.handle(
+        _familyNameHlcMeta,
+        familyNameHlc.isAcceptableOrUnknown(
+          data['family_name_hlc']!,
+          _familyNameHlcMeta,
+        ),
+      );
+    }
+    if (data.containsKey('family_name_rev')) {
+      context.handle(
+        _familyNameRevMeta,
+        familyNameRev.isAcceptableOrUnknown(
+          data['family_name_rev']!,
+          _familyNameRevMeta,
+        ),
+      );
+    }
+    if (data.containsKey('family_name_node')) {
+      context.handle(
+        _familyNameNodeMeta,
+        familyNameNode.isAcceptableOrUnknown(
+          data['family_name_node']!,
+          _familyNameNodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('family_name_dirty')) {
+      context.handle(
+        _familyNameDirtyMeta,
+        familyNameDirty.isAcceptableOrUnknown(
+          data['family_name_dirty']!,
+          _familyNameDirtyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('profiles_merged')) {
+      context.handle(
+        _profilesMergedMeta,
+        profilesMerged.isAcceptableOrUnknown(
+          data['profiles_merged']!,
+          _profilesMergedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ai_enabled')) {
+      context.handle(
+        _aiEnabledMeta,
+        aiEnabled.isAcceptableOrUnknown(data['ai_enabled']!, _aiEnabledMeta),
+      );
+    }
+    if (data.containsKey('last_sync_at')) {
+      context.handle(
+        _lastSyncAtMeta,
+        lastSyncAt.isAcceptableOrUnknown(
+          data['last_sync_at']!,
+          _lastSyncAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_error')) {
+      context.handle(
+        _lastErrorMeta,
+        lastError.isAcceptableOrUnknown(data['last_error']!, _lastErrorMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  HubConfigData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HubConfigData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      account: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}account'],
+      ),
+      familyId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}family_id'],
+      ),
+      shareWithFamily: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}share_with_family'],
+      )!,
+      budgetSpaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}budget_space_id'],
+      ),
+      profileSpaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_space_id'],
+      ),
+      familyName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}family_name'],
+      ),
+      familyNameHlc: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}family_name_hlc'],
+      ),
+      familyNameRev: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}family_name_rev'],
+      )!,
+      familyNameNode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}family_name_node'],
+      ),
+      familyNameDirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}family_name_dirty'],
+      )!,
+      profilesMerged: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}profiles_merged'],
+      )!,
+      aiEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}ai_enabled'],
+      )!,
+      lastSyncAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_sync_at'],
+      ),
+      lastError: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}last_error'],
+      ),
+    );
+  }
+
+  @override
+  $HubConfigTable createAlias(String alias) {
+    return $HubConfigTable(attachedDatabase, alias);
+  }
+}
+
+class HubConfigData extends DataClass implements Insertable<HubConfigData> {
+  final int id;
+
+  /// `HubAccount.encode()` — enthält private Schlüssel.
+  final String? account;
+
+  /// Familie, mit der das Budget geteilt wird.
+  final String? familyId;
+
+  /// Budget im Familien-Space statt nur auf meinen Geräten.
+  final bool shareWithFamily;
+
+  /// Spaces, auf die sich `hub_rev` der Zeilen bezieht.
+  final String? budgetSpaceId;
+  final String? profileSpaceId;
+
+  /// Familienname (`family/main` im `hub`-Familien-Space) mit Abgleichstand.
+  final String? familyName;
+  final int? familyNameHlc;
+  final int familyNameRev;
+  final String? familyNameNode;
+  final bool familyNameDirty;
+
+  /// Eigenes Profil nach dem ersten Verbinden zusammengeführt.
+  final bool profilesMerged;
+
+  /// KI über den Familienserver (Standard aus) und einmal bestätigter Hinweis.
+  final bool aiEnabled;
+  final DateTime? lastSyncAt;
+  final String? lastError;
+  const HubConfigData({
+    required this.id,
+    this.account,
+    this.familyId,
+    required this.shareWithFamily,
+    this.budgetSpaceId,
+    this.profileSpaceId,
+    this.familyName,
+    this.familyNameHlc,
+    required this.familyNameRev,
+    this.familyNameNode,
+    required this.familyNameDirty,
+    required this.profilesMerged,
+    required this.aiEnabled,
+    this.lastSyncAt,
+    this.lastError,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    if (!nullToAbsent || account != null) {
+      map['account'] = Variable<String>(account);
+    }
+    if (!nullToAbsent || familyId != null) {
+      map['family_id'] = Variable<String>(familyId);
+    }
+    map['share_with_family'] = Variable<bool>(shareWithFamily);
+    if (!nullToAbsent || budgetSpaceId != null) {
+      map['budget_space_id'] = Variable<String>(budgetSpaceId);
+    }
+    if (!nullToAbsent || profileSpaceId != null) {
+      map['profile_space_id'] = Variable<String>(profileSpaceId);
+    }
+    if (!nullToAbsent || familyName != null) {
+      map['family_name'] = Variable<String>(familyName);
+    }
+    if (!nullToAbsent || familyNameHlc != null) {
+      map['family_name_hlc'] = Variable<int>(familyNameHlc);
+    }
+    map['family_name_rev'] = Variable<int>(familyNameRev);
+    if (!nullToAbsent || familyNameNode != null) {
+      map['family_name_node'] = Variable<String>(familyNameNode);
+    }
+    map['family_name_dirty'] = Variable<bool>(familyNameDirty);
+    map['profiles_merged'] = Variable<bool>(profilesMerged);
+    map['ai_enabled'] = Variable<bool>(aiEnabled);
+    if (!nullToAbsent || lastSyncAt != null) {
+      map['last_sync_at'] = Variable<DateTime>(lastSyncAt);
+    }
+    if (!nullToAbsent || lastError != null) {
+      map['last_error'] = Variable<String>(lastError);
+    }
+    return map;
+  }
+
+  HubConfigCompanion toCompanion(bool nullToAbsent) {
+    return HubConfigCompanion(
+      id: Value(id),
+      account: account == null && nullToAbsent
+          ? const Value.absent()
+          : Value(account),
+      familyId: familyId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(familyId),
+      shareWithFamily: Value(shareWithFamily),
+      budgetSpaceId: budgetSpaceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(budgetSpaceId),
+      profileSpaceId: profileSpaceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(profileSpaceId),
+      familyName: familyName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(familyName),
+      familyNameHlc: familyNameHlc == null && nullToAbsent
+          ? const Value.absent()
+          : Value(familyNameHlc),
+      familyNameRev: Value(familyNameRev),
+      familyNameNode: familyNameNode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(familyNameNode),
+      familyNameDirty: Value(familyNameDirty),
+      profilesMerged: Value(profilesMerged),
+      aiEnabled: Value(aiEnabled),
+      lastSyncAt: lastSyncAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncAt),
+      lastError: lastError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastError),
+    );
+  }
+
+  factory HubConfigData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HubConfigData(
+      id: serializer.fromJson<int>(json['id']),
+      account: serializer.fromJson<String?>(json['account']),
+      familyId: serializer.fromJson<String?>(json['familyId']),
+      shareWithFamily: serializer.fromJson<bool>(json['shareWithFamily']),
+      budgetSpaceId: serializer.fromJson<String?>(json['budgetSpaceId']),
+      profileSpaceId: serializer.fromJson<String?>(json['profileSpaceId']),
+      familyName: serializer.fromJson<String?>(json['familyName']),
+      familyNameHlc: serializer.fromJson<int?>(json['familyNameHlc']),
+      familyNameRev: serializer.fromJson<int>(json['familyNameRev']),
+      familyNameNode: serializer.fromJson<String?>(json['familyNameNode']),
+      familyNameDirty: serializer.fromJson<bool>(json['familyNameDirty']),
+      profilesMerged: serializer.fromJson<bool>(json['profilesMerged']),
+      aiEnabled: serializer.fromJson<bool>(json['aiEnabled']),
+      lastSyncAt: serializer.fromJson<DateTime?>(json['lastSyncAt']),
+      lastError: serializer.fromJson<String?>(json['lastError']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'account': serializer.toJson<String?>(account),
+      'familyId': serializer.toJson<String?>(familyId),
+      'shareWithFamily': serializer.toJson<bool>(shareWithFamily),
+      'budgetSpaceId': serializer.toJson<String?>(budgetSpaceId),
+      'profileSpaceId': serializer.toJson<String?>(profileSpaceId),
+      'familyName': serializer.toJson<String?>(familyName),
+      'familyNameHlc': serializer.toJson<int?>(familyNameHlc),
+      'familyNameRev': serializer.toJson<int>(familyNameRev),
+      'familyNameNode': serializer.toJson<String?>(familyNameNode),
+      'familyNameDirty': serializer.toJson<bool>(familyNameDirty),
+      'profilesMerged': serializer.toJson<bool>(profilesMerged),
+      'aiEnabled': serializer.toJson<bool>(aiEnabled),
+      'lastSyncAt': serializer.toJson<DateTime?>(lastSyncAt),
+      'lastError': serializer.toJson<String?>(lastError),
+    };
+  }
+
+  HubConfigData copyWith({
+    int? id,
+    Value<String?> account = const Value.absent(),
+    Value<String?> familyId = const Value.absent(),
+    bool? shareWithFamily,
+    Value<String?> budgetSpaceId = const Value.absent(),
+    Value<String?> profileSpaceId = const Value.absent(),
+    Value<String?> familyName = const Value.absent(),
+    Value<int?> familyNameHlc = const Value.absent(),
+    int? familyNameRev,
+    Value<String?> familyNameNode = const Value.absent(),
+    bool? familyNameDirty,
+    bool? profilesMerged,
+    bool? aiEnabled,
+    Value<DateTime?> lastSyncAt = const Value.absent(),
+    Value<String?> lastError = const Value.absent(),
+  }) => HubConfigData(
+    id: id ?? this.id,
+    account: account.present ? account.value : this.account,
+    familyId: familyId.present ? familyId.value : this.familyId,
+    shareWithFamily: shareWithFamily ?? this.shareWithFamily,
+    budgetSpaceId: budgetSpaceId.present
+        ? budgetSpaceId.value
+        : this.budgetSpaceId,
+    profileSpaceId: profileSpaceId.present
+        ? profileSpaceId.value
+        : this.profileSpaceId,
+    familyName: familyName.present ? familyName.value : this.familyName,
+    familyNameHlc: familyNameHlc.present
+        ? familyNameHlc.value
+        : this.familyNameHlc,
+    familyNameRev: familyNameRev ?? this.familyNameRev,
+    familyNameNode: familyNameNode.present
+        ? familyNameNode.value
+        : this.familyNameNode,
+    familyNameDirty: familyNameDirty ?? this.familyNameDirty,
+    profilesMerged: profilesMerged ?? this.profilesMerged,
+    aiEnabled: aiEnabled ?? this.aiEnabled,
+    lastSyncAt: lastSyncAt.present ? lastSyncAt.value : this.lastSyncAt,
+    lastError: lastError.present ? lastError.value : this.lastError,
+  );
+  HubConfigData copyWithCompanion(HubConfigCompanion data) {
+    return HubConfigData(
+      id: data.id.present ? data.id.value : this.id,
+      account: data.account.present ? data.account.value : this.account,
+      familyId: data.familyId.present ? data.familyId.value : this.familyId,
+      shareWithFamily: data.shareWithFamily.present
+          ? data.shareWithFamily.value
+          : this.shareWithFamily,
+      budgetSpaceId: data.budgetSpaceId.present
+          ? data.budgetSpaceId.value
+          : this.budgetSpaceId,
+      profileSpaceId: data.profileSpaceId.present
+          ? data.profileSpaceId.value
+          : this.profileSpaceId,
+      familyName: data.familyName.present
+          ? data.familyName.value
+          : this.familyName,
+      familyNameHlc: data.familyNameHlc.present
+          ? data.familyNameHlc.value
+          : this.familyNameHlc,
+      familyNameRev: data.familyNameRev.present
+          ? data.familyNameRev.value
+          : this.familyNameRev,
+      familyNameNode: data.familyNameNode.present
+          ? data.familyNameNode.value
+          : this.familyNameNode,
+      familyNameDirty: data.familyNameDirty.present
+          ? data.familyNameDirty.value
+          : this.familyNameDirty,
+      profilesMerged: data.profilesMerged.present
+          ? data.profilesMerged.value
+          : this.profilesMerged,
+      aiEnabled: data.aiEnabled.present ? data.aiEnabled.value : this.aiEnabled,
+      lastSyncAt: data.lastSyncAt.present
+          ? data.lastSyncAt.value
+          : this.lastSyncAt,
+      lastError: data.lastError.present ? data.lastError.value : this.lastError,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HubConfigData(')
+          ..write('id: $id, ')
+          ..write('account: $account, ')
+          ..write('familyId: $familyId, ')
+          ..write('shareWithFamily: $shareWithFamily, ')
+          ..write('budgetSpaceId: $budgetSpaceId, ')
+          ..write('profileSpaceId: $profileSpaceId, ')
+          ..write('familyName: $familyName, ')
+          ..write('familyNameHlc: $familyNameHlc, ')
+          ..write('familyNameRev: $familyNameRev, ')
+          ..write('familyNameNode: $familyNameNode, ')
+          ..write('familyNameDirty: $familyNameDirty, ')
+          ..write('profilesMerged: $profilesMerged, ')
+          ..write('aiEnabled: $aiEnabled, ')
+          ..write('lastSyncAt: $lastSyncAt, ')
+          ..write('lastError: $lastError')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    account,
+    familyId,
+    shareWithFamily,
+    budgetSpaceId,
+    profileSpaceId,
+    familyName,
+    familyNameHlc,
+    familyNameRev,
+    familyNameNode,
+    familyNameDirty,
+    profilesMerged,
+    aiEnabled,
+    lastSyncAt,
+    lastError,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HubConfigData &&
+          other.id == this.id &&
+          other.account == this.account &&
+          other.familyId == this.familyId &&
+          other.shareWithFamily == this.shareWithFamily &&
+          other.budgetSpaceId == this.budgetSpaceId &&
+          other.profileSpaceId == this.profileSpaceId &&
+          other.familyName == this.familyName &&
+          other.familyNameHlc == this.familyNameHlc &&
+          other.familyNameRev == this.familyNameRev &&
+          other.familyNameNode == this.familyNameNode &&
+          other.familyNameDirty == this.familyNameDirty &&
+          other.profilesMerged == this.profilesMerged &&
+          other.aiEnabled == this.aiEnabled &&
+          other.lastSyncAt == this.lastSyncAt &&
+          other.lastError == this.lastError);
+}
+
+class HubConfigCompanion extends UpdateCompanion<HubConfigData> {
+  final Value<int> id;
+  final Value<String?> account;
+  final Value<String?> familyId;
+  final Value<bool> shareWithFamily;
+  final Value<String?> budgetSpaceId;
+  final Value<String?> profileSpaceId;
+  final Value<String?> familyName;
+  final Value<int?> familyNameHlc;
+  final Value<int> familyNameRev;
+  final Value<String?> familyNameNode;
+  final Value<bool> familyNameDirty;
+  final Value<bool> profilesMerged;
+  final Value<bool> aiEnabled;
+  final Value<DateTime?> lastSyncAt;
+  final Value<String?> lastError;
+  const HubConfigCompanion({
+    this.id = const Value.absent(),
+    this.account = const Value.absent(),
+    this.familyId = const Value.absent(),
+    this.shareWithFamily = const Value.absent(),
+    this.budgetSpaceId = const Value.absent(),
+    this.profileSpaceId = const Value.absent(),
+    this.familyName = const Value.absent(),
+    this.familyNameHlc = const Value.absent(),
+    this.familyNameRev = const Value.absent(),
+    this.familyNameNode = const Value.absent(),
+    this.familyNameDirty = const Value.absent(),
+    this.profilesMerged = const Value.absent(),
+    this.aiEnabled = const Value.absent(),
+    this.lastSyncAt = const Value.absent(),
+    this.lastError = const Value.absent(),
+  });
+  HubConfigCompanion.insert({
+    this.id = const Value.absent(),
+    this.account = const Value.absent(),
+    this.familyId = const Value.absent(),
+    this.shareWithFamily = const Value.absent(),
+    this.budgetSpaceId = const Value.absent(),
+    this.profileSpaceId = const Value.absent(),
+    this.familyName = const Value.absent(),
+    this.familyNameHlc = const Value.absent(),
+    this.familyNameRev = const Value.absent(),
+    this.familyNameNode = const Value.absent(),
+    this.familyNameDirty = const Value.absent(),
+    this.profilesMerged = const Value.absent(),
+    this.aiEnabled = const Value.absent(),
+    this.lastSyncAt = const Value.absent(),
+    this.lastError = const Value.absent(),
+  });
+  static Insertable<HubConfigData> custom({
+    Expression<int>? id,
+    Expression<String>? account,
+    Expression<String>? familyId,
+    Expression<bool>? shareWithFamily,
+    Expression<String>? budgetSpaceId,
+    Expression<String>? profileSpaceId,
+    Expression<String>? familyName,
+    Expression<int>? familyNameHlc,
+    Expression<int>? familyNameRev,
+    Expression<String>? familyNameNode,
+    Expression<bool>? familyNameDirty,
+    Expression<bool>? profilesMerged,
+    Expression<bool>? aiEnabled,
+    Expression<DateTime>? lastSyncAt,
+    Expression<String>? lastError,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (account != null) 'account': account,
+      if (familyId != null) 'family_id': familyId,
+      if (shareWithFamily != null) 'share_with_family': shareWithFamily,
+      if (budgetSpaceId != null) 'budget_space_id': budgetSpaceId,
+      if (profileSpaceId != null) 'profile_space_id': profileSpaceId,
+      if (familyName != null) 'family_name': familyName,
+      if (familyNameHlc != null) 'family_name_hlc': familyNameHlc,
+      if (familyNameRev != null) 'family_name_rev': familyNameRev,
+      if (familyNameNode != null) 'family_name_node': familyNameNode,
+      if (familyNameDirty != null) 'family_name_dirty': familyNameDirty,
+      if (profilesMerged != null) 'profiles_merged': profilesMerged,
+      if (aiEnabled != null) 'ai_enabled': aiEnabled,
+      if (lastSyncAt != null) 'last_sync_at': lastSyncAt,
+      if (lastError != null) 'last_error': lastError,
+    });
+  }
+
+  HubConfigCompanion copyWith({
+    Value<int>? id,
+    Value<String?>? account,
+    Value<String?>? familyId,
+    Value<bool>? shareWithFamily,
+    Value<String?>? budgetSpaceId,
+    Value<String?>? profileSpaceId,
+    Value<String?>? familyName,
+    Value<int?>? familyNameHlc,
+    Value<int>? familyNameRev,
+    Value<String?>? familyNameNode,
+    Value<bool>? familyNameDirty,
+    Value<bool>? profilesMerged,
+    Value<bool>? aiEnabled,
+    Value<DateTime?>? lastSyncAt,
+    Value<String?>? lastError,
+  }) {
+    return HubConfigCompanion(
+      id: id ?? this.id,
+      account: account ?? this.account,
+      familyId: familyId ?? this.familyId,
+      shareWithFamily: shareWithFamily ?? this.shareWithFamily,
+      budgetSpaceId: budgetSpaceId ?? this.budgetSpaceId,
+      profileSpaceId: profileSpaceId ?? this.profileSpaceId,
+      familyName: familyName ?? this.familyName,
+      familyNameHlc: familyNameHlc ?? this.familyNameHlc,
+      familyNameRev: familyNameRev ?? this.familyNameRev,
+      familyNameNode: familyNameNode ?? this.familyNameNode,
+      familyNameDirty: familyNameDirty ?? this.familyNameDirty,
+      profilesMerged: profilesMerged ?? this.profilesMerged,
+      aiEnabled: aiEnabled ?? this.aiEnabled,
+      lastSyncAt: lastSyncAt ?? this.lastSyncAt,
+      lastError: lastError ?? this.lastError,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (account.present) {
+      map['account'] = Variable<String>(account.value);
+    }
+    if (familyId.present) {
+      map['family_id'] = Variable<String>(familyId.value);
+    }
+    if (shareWithFamily.present) {
+      map['share_with_family'] = Variable<bool>(shareWithFamily.value);
+    }
+    if (budgetSpaceId.present) {
+      map['budget_space_id'] = Variable<String>(budgetSpaceId.value);
+    }
+    if (profileSpaceId.present) {
+      map['profile_space_id'] = Variable<String>(profileSpaceId.value);
+    }
+    if (familyName.present) {
+      map['family_name'] = Variable<String>(familyName.value);
+    }
+    if (familyNameHlc.present) {
+      map['family_name_hlc'] = Variable<int>(familyNameHlc.value);
+    }
+    if (familyNameRev.present) {
+      map['family_name_rev'] = Variable<int>(familyNameRev.value);
+    }
+    if (familyNameNode.present) {
+      map['family_name_node'] = Variable<String>(familyNameNode.value);
+    }
+    if (familyNameDirty.present) {
+      map['family_name_dirty'] = Variable<bool>(familyNameDirty.value);
+    }
+    if (profilesMerged.present) {
+      map['profiles_merged'] = Variable<bool>(profilesMerged.value);
+    }
+    if (aiEnabled.present) {
+      map['ai_enabled'] = Variable<bool>(aiEnabled.value);
+    }
+    if (lastSyncAt.present) {
+      map['last_sync_at'] = Variable<DateTime>(lastSyncAt.value);
+    }
+    if (lastError.present) {
+      map['last_error'] = Variable<String>(lastError.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HubConfigCompanion(')
+          ..write('id: $id, ')
+          ..write('account: $account, ')
+          ..write('familyId: $familyId, ')
+          ..write('shareWithFamily: $shareWithFamily, ')
+          ..write('budgetSpaceId: $budgetSpaceId, ')
+          ..write('profileSpaceId: $profileSpaceId, ')
+          ..write('familyName: $familyName, ')
+          ..write('familyNameHlc: $familyNameHlc, ')
+          ..write('familyNameRev: $familyNameRev, ')
+          ..write('familyNameNode: $familyNameNode, ')
+          ..write('familyNameDirty: $familyNameDirty, ')
+          ..write('profilesMerged: $profilesMerged, ')
+          ..write('aiEnabled: $aiEnabled, ')
+          ..write('lastSyncAt: $lastSyncAt, ')
+          ..write('lastError: $lastError')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $HubSpaceStateTable extends HubSpaceState
+    with TableInfo<$HubSpaceStateTable, HubSpaceStateData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $HubSpaceStateTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _spaceIdMeta = const VerificationMeta(
+    'spaceId',
+  );
+  @override
+  late final GeneratedColumn<String> spaceId = GeneratedColumn<String>(
+    'space_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cursorMeta = const VerificationMeta('cursor');
+  @override
+  late final GeneratedColumn<int> cursor = GeneratedColumn<int>(
+    'cursor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [spaceId, cursor];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'hub_space_state';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<HubSpaceStateData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('space_id')) {
+      context.handle(
+        _spaceIdMeta,
+        spaceId.isAcceptableOrUnknown(data['space_id']!, _spaceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_spaceIdMeta);
+    }
+    if (data.containsKey('cursor')) {
+      context.handle(
+        _cursorMeta,
+        cursor.isAcceptableOrUnknown(data['cursor']!, _cursorMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {spaceId};
+  @override
+  HubSpaceStateData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return HubSpaceStateData(
+      spaceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}space_id'],
+      )!,
+      cursor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cursor'],
+      )!,
+    );
+  }
+
+  @override
+  $HubSpaceStateTable createAlias(String alias) {
+    return $HubSpaceStateTable(attachedDatabase, alias);
+  }
+}
+
+class HubSpaceStateData extends DataClass
+    implements Insertable<HubSpaceStateData> {
+  final String spaceId;
+  final int cursor;
+  const HubSpaceStateData({required this.spaceId, required this.cursor});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['space_id'] = Variable<String>(spaceId);
+    map['cursor'] = Variable<int>(cursor);
+    return map;
+  }
+
+  HubSpaceStateCompanion toCompanion(bool nullToAbsent) {
+    return HubSpaceStateCompanion(
+      spaceId: Value(spaceId),
+      cursor: Value(cursor),
+    );
+  }
+
+  factory HubSpaceStateData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return HubSpaceStateData(
+      spaceId: serializer.fromJson<String>(json['spaceId']),
+      cursor: serializer.fromJson<int>(json['cursor']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'spaceId': serializer.toJson<String>(spaceId),
+      'cursor': serializer.toJson<int>(cursor),
+    };
+  }
+
+  HubSpaceStateData copyWith({String? spaceId, int? cursor}) =>
+      HubSpaceStateData(
+        spaceId: spaceId ?? this.spaceId,
+        cursor: cursor ?? this.cursor,
+      );
+  HubSpaceStateData copyWithCompanion(HubSpaceStateCompanion data) {
+    return HubSpaceStateData(
+      spaceId: data.spaceId.present ? data.spaceId.value : this.spaceId,
+      cursor: data.cursor.present ? data.cursor.value : this.cursor,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HubSpaceStateData(')
+          ..write('spaceId: $spaceId, ')
+          ..write('cursor: $cursor')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(spaceId, cursor);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is HubSpaceStateData &&
+          other.spaceId == this.spaceId &&
+          other.cursor == this.cursor);
+}
+
+class HubSpaceStateCompanion extends UpdateCompanion<HubSpaceStateData> {
+  final Value<String> spaceId;
+  final Value<int> cursor;
+  final Value<int> rowid;
+  const HubSpaceStateCompanion({
+    this.spaceId = const Value.absent(),
+    this.cursor = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  HubSpaceStateCompanion.insert({
+    required String spaceId,
+    this.cursor = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : spaceId = Value(spaceId);
+  static Insertable<HubSpaceStateData> custom({
+    Expression<String>? spaceId,
+    Expression<int>? cursor,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (spaceId != null) 'space_id': spaceId,
+      if (cursor != null) 'cursor': cursor,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  HubSpaceStateCompanion copyWith({
+    Value<String>? spaceId,
+    Value<int>? cursor,
+    Value<int>? rowid,
+  }) {
+    return HubSpaceStateCompanion(
+      spaceId: spaceId ?? this.spaceId,
+      cursor: cursor ?? this.cursor,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (spaceId.present) {
+      map['space_id'] = Variable<String>(spaceId.value);
+    }
+    if (cursor.present) {
+      map['cursor'] = Variable<int>(cursor.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('HubSpaceStateCompanion(')
+          ..write('spaceId: $spaceId, ')
+          ..write('cursor: $cursor, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -4013,6 +7369,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CategoriesTable categories = $CategoriesTable(this);
   late final $BudgetItemsTable budgetItems = $BudgetItemsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
+  late final $ProfilesTable profiles = $ProfilesTable(this);
+  late final $HubConfigTable hubConfig = $HubConfigTable(this);
+  late final $HubSpaceStateTable hubSpaceState = $HubSpaceStateTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4024,27 +7383,40 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     categories,
     budgetItems,
     appSettings,
+    profiles,
+    hubConfig,
+    hubSpaceState,
   ];
 }
 
 typedef $$PersonsTableCreateCompanionBuilder = PersonsCompanion Function({
   Value<DateTime?> archivedAt,
+  Value<int?> hubHlc,
+  Value<int?> hubRev,
+  Value<bool?> hubDirty,
+  Value<String?> hubNode,
   required String id,
   required String name,
   Value<int> colorIndex,
   Value<int> sortOrder,
   required DateTime createdAt,
   required DateTime updatedAt,
+  Value<String?> profileId,
   Value<int> rowid,
 });
 typedef $$PersonsTableUpdateCompanionBuilder = PersonsCompanion Function({
   Value<DateTime?> archivedAt,
+  Value<int?> hubHlc,
+  Value<int?> hubRev,
+  Value<bool?> hubDirty,
+  Value<String?> hubNode,
   Value<String> id,
   Value<String> name,
   Value<int> colorIndex,
   Value<int> sortOrder,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
+  Value<String?> profileId,
   Value<int> rowid,
 });
 
@@ -4142,6 +7514,26 @@ class $$PersonsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get hubHlc => $composableBuilder(
+    column: $table.hubHlc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hubRev => $composableBuilder(
+    column: $table.hubRev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hubDirty => $composableBuilder(
+    column: $table.hubDirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hubNode => $composableBuilder(
+    column: $table.hubNode,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -4169,6 +7561,11 @@ class $$PersonsTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get profileId => $composableBuilder(
+    column: $table.profileId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4287,6 +7684,26 @@ class $$PersonsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get hubHlc => $composableBuilder(
+    column: $table.hubHlc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get hubRev => $composableBuilder(
+    column: $table.hubRev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hubDirty => $composableBuilder(
+    column: $table.hubDirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hubNode => $composableBuilder(
+    column: $table.hubNode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -4316,6 +7733,11 @@ class $$PersonsTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get profileId => $composableBuilder(
+    column: $table.profileId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$PersonsTableAnnotationComposer
@@ -4331,6 +7753,18 @@ class $$PersonsTableAnnotationComposer
     column: $table.archivedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get hubHlc =>
+      $composableBuilder(column: $table.hubHlc, builder: (column) => column);
+
+  GeneratedColumn<int> get hubRev =>
+      $composableBuilder(column: $table.hubRev, builder: (column) => column);
+
+  GeneratedColumn<bool> get hubDirty =>
+      $composableBuilder(column: $table.hubDirty, builder: (column) => column);
+
+  GeneratedColumn<String> get hubNode =>
+      $composableBuilder(column: $table.hubNode, builder: (column) => column);
 
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
@@ -4351,6 +7785,9 @@ class $$PersonsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get profileId =>
+      $composableBuilder(column: $table.profileId, builder: (column) => column);
 
   Expression<T> incomesRefs<T extends Object>(
     Expression<T> Function($$IncomesTableAnnotationComposer a) f,
@@ -4487,41 +7924,61 @@ class $$PersonsTableTableManager
           updateCompanionCallback:
               ({
                 Value<DateTime?> archivedAt = const Value.absent(),
+                Value<int?> hubHlc = const Value.absent(),
+                Value<int?> hubRev = const Value.absent(),
+                Value<bool?> hubDirty = const Value.absent(),
+                Value<String?> hubNode = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<int> colorIndex = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> profileId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PersonsCompanion(
                 archivedAt: archivedAt,
+                hubHlc: hubHlc,
+                hubRev: hubRev,
+                hubDirty: hubDirty,
+                hubNode: hubNode,
                 id: id,
                 name: name,
                 colorIndex: colorIndex,
                 sortOrder: sortOrder,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                profileId: profileId,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 Value<DateTime?> archivedAt = const Value.absent(),
+                Value<int?> hubHlc = const Value.absent(),
+                Value<int?> hubRev = const Value.absent(),
+                Value<bool?> hubDirty = const Value.absent(),
+                Value<String?> hubNode = const Value.absent(),
                 required String id,
                 required String name,
                 Value<int> colorIndex = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
+                Value<String?> profileId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PersonsCompanion.insert(
                 archivedAt: archivedAt,
+                hubHlc: hubHlc,
+                hubRev: hubRev,
+                hubDirty: hubDirty,
+                hubNode: hubNode,
                 id: id,
                 name: name,
                 colorIndex: colorIndex,
                 sortOrder: sortOrder,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
+                profileId: profileId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -4659,6 +8116,10 @@ typedef $$PersonsTableProcessedTableManager =
     >;
 typedef $$IncomesTableCreateCompanionBuilder = IncomesCompanion Function({
   Value<DateTime?> archivedAt,
+  Value<int?> hubHlc,
+  Value<int?> hubRev,
+  Value<bool?> hubDirty,
+  Value<String?> hubNode,
   required String id,
   required String personId,
   required String label,
@@ -4672,6 +8133,10 @@ typedef $$IncomesTableCreateCompanionBuilder = IncomesCompanion Function({
 });
 typedef $$IncomesTableUpdateCompanionBuilder = IncomesCompanion Function({
   Value<DateTime?> archivedAt,
+  Value<int?> hubHlc,
+  Value<int?> hubRev,
+  Value<bool?> hubDirty,
+  Value<String?> hubNode,
   Value<String> id,
   Value<String> personId,
   Value<String> label,
@@ -4717,6 +8182,26 @@ class $$IncomesTableFilterComposer
   });
   ColumnFilters<DateTime> get archivedAt => $composableBuilder(
     column: $table.archivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hubHlc => $composableBuilder(
+    column: $table.hubHlc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hubRev => $composableBuilder(
+    column: $table.hubRev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hubDirty => $composableBuilder(
+    column: $table.hubDirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hubNode => $composableBuilder(
+    column: $table.hubNode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4799,6 +8284,26 @@ class $$IncomesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get hubHlc => $composableBuilder(
+    column: $table.hubHlc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get hubRev => $composableBuilder(
+    column: $table.hubRev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hubDirty => $composableBuilder(
+    column: $table.hubDirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hubNode => $composableBuilder(
+    column: $table.hubNode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -4876,6 +8381,18 @@ class $$IncomesTableAnnotationComposer
     column: $table.archivedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get hubHlc =>
+      $composableBuilder(column: $table.hubHlc, builder: (column) => column);
+
+  GeneratedColumn<int> get hubRev =>
+      $composableBuilder(column: $table.hubRev, builder: (column) => column);
+
+  GeneratedColumn<bool> get hubDirty =>
+      $composableBuilder(column: $table.hubDirty, builder: (column) => column);
+
+  GeneratedColumn<String> get hubNode =>
+      $composableBuilder(column: $table.hubNode, builder: (column) => column);
 
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
@@ -4956,6 +8473,10 @@ class $$IncomesTableTableManager
           updateCompanionCallback:
               ({
                 Value<DateTime?> archivedAt = const Value.absent(),
+                Value<int?> hubHlc = const Value.absent(),
+                Value<int?> hubRev = const Value.absent(),
+                Value<bool?> hubDirty = const Value.absent(),
+                Value<String?> hubNode = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> personId = const Value.absent(),
                 Value<String> label = const Value.absent(),
@@ -4968,6 +8489,10 @@ class $$IncomesTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => IncomesCompanion(
                 archivedAt: archivedAt,
+                hubHlc: hubHlc,
+                hubRev: hubRev,
+                hubDirty: hubDirty,
+                hubNode: hubNode,
                 id: id,
                 personId: personId,
                 label: label,
@@ -4982,6 +8507,10 @@ class $$IncomesTableTableManager
           createCompanionCallback:
               ({
                 Value<DateTime?> archivedAt = const Value.absent(),
+                Value<int?> hubHlc = const Value.absent(),
+                Value<int?> hubRev = const Value.absent(),
+                Value<bool?> hubDirty = const Value.absent(),
+                Value<String?> hubNode = const Value.absent(),
                 required String id,
                 required String personId,
                 required String label,
@@ -4994,6 +8523,10 @@ class $$IncomesTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => IncomesCompanion.insert(
                 archivedAt: archivedAt,
+                hubHlc: hubHlc,
+                hubRev: hubRev,
+                hubDirty: hubDirty,
+                hubNode: hubNode,
                 id: id,
                 personId: personId,
                 label: label,
@@ -5072,6 +8605,10 @@ typedef $$IncomesTableProcessedTableManager =
     >;
 typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
   Value<DateTime?> archivedAt,
+  Value<int?> hubHlc,
+  Value<int?> hubRev,
+  Value<bool?> hubDirty,
+  Value<String?> hubNode,
   required String id,
   required String name,
   required AccountKind kind,
@@ -5086,6 +8623,10 @@ typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
 });
 typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
   Value<DateTime?> archivedAt,
+  Value<int?> hubHlc,
+  Value<int?> hubRev,
+  Value<bool?> hubDirty,
+  Value<String?> hubNode,
   Value<String> id,
   Value<String> name,
   Value<AccountKind> kind,
@@ -5150,6 +8691,26 @@ class $$AccountsTableFilterComposer
   });
   ColumnFilters<DateTime> get archivedAt => $composableBuilder(
     column: $table.archivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hubHlc => $composableBuilder(
+    column: $table.hubHlc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hubRev => $composableBuilder(
+    column: $table.hubRev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hubDirty => $composableBuilder(
+    column: $table.hubDirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hubNode => $composableBuilder(
+    column: $table.hubNode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5262,6 +8823,26 @@ class $$AccountsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get hubHlc => $composableBuilder(
+    column: $table.hubHlc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get hubRev => $composableBuilder(
+    column: $table.hubRev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hubDirty => $composableBuilder(
+    column: $table.hubDirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hubNode => $composableBuilder(
+    column: $table.hubNode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -5344,6 +8925,18 @@ class $$AccountsTableAnnotationComposer
     column: $table.archivedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get hubHlc =>
+      $composableBuilder(column: $table.hubHlc, builder: (column) => column);
+
+  GeneratedColumn<int> get hubRev =>
+      $composableBuilder(column: $table.hubRev, builder: (column) => column);
+
+  GeneratedColumn<bool> get hubDirty =>
+      $composableBuilder(column: $table.hubDirty, builder: (column) => column);
+
+  GeneratedColumn<String> get hubNode =>
+      $composableBuilder(column: $table.hubNode, builder: (column) => column);
 
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
@@ -5454,6 +9047,10 @@ class $$AccountsTableTableManager
           updateCompanionCallback:
               ({
                 Value<DateTime?> archivedAt = const Value.absent(),
+                Value<int?> hubHlc = const Value.absent(),
+                Value<int?> hubRev = const Value.absent(),
+                Value<bool?> hubDirty = const Value.absent(),
+                Value<String?> hubNode = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<AccountKind> kind = const Value.absent(),
@@ -5467,6 +9064,10 @@ class $$AccountsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => AccountsCompanion(
                 archivedAt: archivedAt,
+                hubHlc: hubHlc,
+                hubRev: hubRev,
+                hubDirty: hubDirty,
+                hubNode: hubNode,
                 id: id,
                 name: name,
                 kind: kind,
@@ -5482,6 +9083,10 @@ class $$AccountsTableTableManager
           createCompanionCallback:
               ({
                 Value<DateTime?> archivedAt = const Value.absent(),
+                Value<int?> hubHlc = const Value.absent(),
+                Value<int?> hubRev = const Value.absent(),
+                Value<bool?> hubDirty = const Value.absent(),
+                Value<String?> hubNode = const Value.absent(),
                 required String id,
                 required String name,
                 required AccountKind kind,
@@ -5495,6 +9100,10 @@ class $$AccountsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => AccountsCompanion.insert(
                 archivedAt: archivedAt,
+                hubHlc: hubHlc,
+                hubRev: hubRev,
+                hubDirty: hubDirty,
+                hubNode: hubNode,
                 id: id,
                 name: name,
                 kind: kind,
@@ -5599,6 +9208,10 @@ typedef $$AccountsTableProcessedTableManager =
     >;
 typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
   Value<DateTime?> archivedAt,
+  Value<int?> hubHlc,
+  Value<int?> hubRev,
+  Value<bool?> hubDirty,
+  Value<String?> hubNode,
   required String id,
   required String name,
   Value<String?> systemKey,
@@ -5611,6 +9224,10 @@ typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
 });
 typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<DateTime?> archivedAt,
+  Value<int?> hubHlc,
+  Value<int?> hubRev,
+  Value<bool?> hubDirty,
+  Value<String?> hubNode,
   Value<String> id,
   Value<String> name,
   Value<String?> systemKey,
@@ -5656,6 +9273,26 @@ class $$CategoriesTableFilterComposer
   });
   ColumnFilters<DateTime> get archivedAt => $composableBuilder(
     column: $table.archivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hubHlc => $composableBuilder(
+    column: $table.hubHlc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hubRev => $composableBuilder(
+    column: $table.hubRev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hubDirty => $composableBuilder(
+    column: $table.hubDirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hubNode => $composableBuilder(
+    column: $table.hubNode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5740,6 +9377,26 @@ class $$CategoriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get hubHlc => $composableBuilder(
+    column: $table.hubHlc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get hubRev => $composableBuilder(
+    column: $table.hubRev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hubDirty => $composableBuilder(
+    column: $table.hubDirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hubNode => $composableBuilder(
+    column: $table.hubNode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -5794,6 +9451,18 @@ class $$CategoriesTableAnnotationComposer
     column: $table.archivedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get hubHlc =>
+      $composableBuilder(column: $table.hubHlc, builder: (column) => column);
+
+  GeneratedColumn<int> get hubRev =>
+      $composableBuilder(column: $table.hubRev, builder: (column) => column);
+
+  GeneratedColumn<bool> get hubDirty =>
+      $composableBuilder(column: $table.hubDirty, builder: (column) => column);
+
+  GeneratedColumn<String> get hubNode =>
+      $composableBuilder(column: $table.hubNode, builder: (column) => column);
 
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
@@ -5874,6 +9543,10 @@ class $$CategoriesTableTableManager
           updateCompanionCallback:
               ({
                 Value<DateTime?> archivedAt = const Value.absent(),
+                Value<int?> hubHlc = const Value.absent(),
+                Value<int?> hubRev = const Value.absent(),
+                Value<bool?> hubDirty = const Value.absent(),
+                Value<String?> hubNode = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String?> systemKey = const Value.absent(),
@@ -5885,6 +9558,10 @@ class $$CategoriesTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => CategoriesCompanion(
                 archivedAt: archivedAt,
+                hubHlc: hubHlc,
+                hubRev: hubRev,
+                hubDirty: hubDirty,
+                hubNode: hubNode,
                 id: id,
                 name: name,
                 systemKey: systemKey,
@@ -5898,6 +9575,10 @@ class $$CategoriesTableTableManager
           createCompanionCallback:
               ({
                 Value<DateTime?> archivedAt = const Value.absent(),
+                Value<int?> hubHlc = const Value.absent(),
+                Value<int?> hubRev = const Value.absent(),
+                Value<bool?> hubDirty = const Value.absent(),
+                Value<String?> hubNode = const Value.absent(),
                 required String id,
                 required String name,
                 Value<String?> systemKey = const Value.absent(),
@@ -5909,6 +9590,10 @@ class $$CategoriesTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => CategoriesCompanion.insert(
                 archivedAt: archivedAt,
+                hubHlc: hubHlc,
+                hubRev: hubRev,
+                hubDirty: hubDirty,
+                hubNode: hubNode,
                 id: id,
                 name: name,
                 systemKey: systemKey,
@@ -5978,6 +9663,10 @@ typedef $$CategoriesTableProcessedTableManager =
 typedef $$BudgetItemsTableCreateCompanionBuilder =
     BudgetItemsCompanion Function({
       Value<DateTime?> archivedAt,
+      Value<int?> hubHlc,
+      Value<int?> hubRev,
+      Value<bool?> hubDirty,
+      Value<String?> hubNode,
       required String id,
       required String categoryId,
       required String label,
@@ -6002,6 +9691,10 @@ typedef $$BudgetItemsTableCreateCompanionBuilder =
 typedef $$BudgetItemsTableUpdateCompanionBuilder =
     BudgetItemsCompanion Function({
       Value<DateTime?> archivedAt,
+      Value<int?> hubHlc,
+      Value<int?> hubRev,
+      Value<bool?> hubDirty,
+      Value<String?> hubNode,
       Value<String> id,
       Value<String> categoryId,
       Value<String> label,
@@ -6108,6 +9801,26 @@ class $$BudgetItemsTableFilterComposer
   });
   ColumnFilters<DateTime> get archivedAt => $composableBuilder(
     column: $table.archivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hubHlc => $composableBuilder(
+    column: $table.hubHlc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hubRev => $composableBuilder(
+    column: $table.hubRev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hubDirty => $composableBuilder(
+    column: $table.hubDirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hubNode => $composableBuilder(
+    column: $table.hubNode,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6295,6 +10008,26 @@ class $$BudgetItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get hubHlc => $composableBuilder(
+    column: $table.hubHlc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get hubRev => $composableBuilder(
+    column: $table.hubRev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hubDirty => $composableBuilder(
+    column: $table.hubDirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hubNode => $composableBuilder(
+    column: $table.hubNode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -6476,6 +10209,18 @@ class $$BudgetItemsTableAnnotationComposer
     column: $table.archivedAt,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get hubHlc =>
+      $composableBuilder(column: $table.hubHlc, builder: (column) => column);
+
+  GeneratedColumn<int> get hubRev =>
+      $composableBuilder(column: $table.hubRev, builder: (column) => column);
+
+  GeneratedColumn<bool> get hubDirty =>
+      $composableBuilder(column: $table.hubDirty, builder: (column) => column);
+
+  GeneratedColumn<String> get hubNode =>
+      $composableBuilder(column: $table.hubNode, builder: (column) => column);
 
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
@@ -6660,6 +10405,10 @@ class $$BudgetItemsTableTableManager
           updateCompanionCallback:
               ({
                 Value<DateTime?> archivedAt = const Value.absent(),
+                Value<int?> hubHlc = const Value.absent(),
+                Value<int?> hubRev = const Value.absent(),
+                Value<bool?> hubDirty = const Value.absent(),
+                Value<String?> hubNode = const Value.absent(),
                 Value<String> id = const Value.absent(),
                 Value<String> categoryId = const Value.absent(),
                 Value<String> label = const Value.absent(),
@@ -6682,6 +10431,10 @@ class $$BudgetItemsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => BudgetItemsCompanion(
                 archivedAt: archivedAt,
+                hubHlc: hubHlc,
+                hubRev: hubRev,
+                hubDirty: hubDirty,
+                hubNode: hubNode,
                 id: id,
                 categoryId: categoryId,
                 label: label,
@@ -6706,6 +10459,10 @@ class $$BudgetItemsTableTableManager
           createCompanionCallback:
               ({
                 Value<DateTime?> archivedAt = const Value.absent(),
+                Value<int?> hubHlc = const Value.absent(),
+                Value<int?> hubRev = const Value.absent(),
+                Value<bool?> hubDirty = const Value.absent(),
+                Value<String?> hubNode = const Value.absent(),
                 required String id,
                 required String categoryId,
                 required String label,
@@ -6728,6 +10485,10 @@ class $$BudgetItemsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => BudgetItemsCompanion.insert(
                 archivedAt: archivedAt,
+                hubHlc: hubHlc,
+                hubRev: hubRev,
+                hubDirty: hubDirty,
+                hubNode: hubNode,
                 id: id,
                 categoryId: categoryId,
                 label: label,
@@ -6860,6 +10621,10 @@ typedef $$BudgetItemsTableProcessedTableManager =
     >;
 typedef $$AppSettingsTableCreateCompanionBuilder =
     AppSettingsCompanion Function({
+      Value<int?> hubHlc,
+      Value<int?> hubRev,
+      Value<bool?> hubDirty,
+      Value<String?> hubNode,
       Value<int> id,
       Value<bool> onboardingCompleted,
       Value<bool> appLockEnabled,
@@ -6867,9 +10632,14 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<int> ruleWants,
       Value<int> ruleSavings,
       Value<SplitMode> splitMode,
+      Value<String?> activeProfileId,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
+      Value<int?> hubHlc,
+      Value<int?> hubRev,
+      Value<bool?> hubDirty,
+      Value<String?> hubNode,
       Value<int> id,
       Value<bool> onboardingCompleted,
       Value<bool> appLockEnabled,
@@ -6877,6 +10647,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<int> ruleWants,
       Value<int> ruleSavings,
       Value<SplitMode> splitMode,
+      Value<String?> activeProfileId,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -6888,6 +10659,26 @@ class $$AppSettingsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get hubHlc => $composableBuilder(
+    column: $table.hubHlc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hubRev => $composableBuilder(
+    column: $table.hubRev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hubDirty => $composableBuilder(
+    column: $table.hubDirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hubNode => $composableBuilder(
+    column: $table.hubNode,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
@@ -6923,6 +10714,11 @@ class $$AppSettingsTableFilterComposer
         column: $table.splitMode,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
+
+  ColumnFilters<String> get activeProfileId => $composableBuilder(
+    column: $table.activeProfileId,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$AppSettingsTableOrderingComposer
@@ -6934,6 +10730,26 @@ class $$AppSettingsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get hubHlc => $composableBuilder(
+    column: $table.hubHlc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get hubRev => $composableBuilder(
+    column: $table.hubRev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hubDirty => $composableBuilder(
+    column: $table.hubDirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hubNode => $composableBuilder(
+    column: $table.hubNode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
@@ -6968,6 +10784,11 @@ class $$AppSettingsTableOrderingComposer
     column: $table.splitMode,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get activeProfileId => $composableBuilder(
+    column: $table.activeProfileId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -6979,6 +10800,18 @@ class $$AppSettingsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get hubHlc =>
+      $composableBuilder(column: $table.hubHlc, builder: (column) => column);
+
+  GeneratedColumn<int> get hubRev =>
+      $composableBuilder(column: $table.hubRev, builder: (column) => column);
+
+  GeneratedColumn<bool> get hubDirty =>
+      $composableBuilder(column: $table.hubDirty, builder: (column) => column);
+
+  GeneratedColumn<String> get hubNode =>
+      $composableBuilder(column: $table.hubNode, builder: (column) => column);
+
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
@@ -7005,6 +10838,11 @@ class $$AppSettingsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<SplitMode, int> get splitMode =>
       $composableBuilder(column: $table.splitMode, builder: (column) => column);
+
+  GeneratedColumn<String> get activeProfileId => $composableBuilder(
+    column: $table.activeProfileId,
+    builder: (column) => column,
+  );
 }
 
 class $$AppSettingsTableTableManager
@@ -7038,6 +10876,10 @@ class $$AppSettingsTableTableManager
               $$AppSettingsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<int?> hubHlc = const Value.absent(),
+                Value<int?> hubRev = const Value.absent(),
+                Value<bool?> hubDirty = const Value.absent(),
+                Value<String?> hubNode = const Value.absent(),
                 Value<int> id = const Value.absent(),
                 Value<bool> onboardingCompleted = const Value.absent(),
                 Value<bool> appLockEnabled = const Value.absent(),
@@ -7045,7 +10887,12 @@ class $$AppSettingsTableTableManager
                 Value<int> ruleWants = const Value.absent(),
                 Value<int> ruleSavings = const Value.absent(),
                 Value<SplitMode> splitMode = const Value.absent(),
+                Value<String?> activeProfileId = const Value.absent(),
               }) => AppSettingsCompanion(
+                hubHlc: hubHlc,
+                hubRev: hubRev,
+                hubDirty: hubDirty,
+                hubNode: hubNode,
                 id: id,
                 onboardingCompleted: onboardingCompleted,
                 appLockEnabled: appLockEnabled,
@@ -7053,9 +10900,14 @@ class $$AppSettingsTableTableManager
                 ruleWants: ruleWants,
                 ruleSavings: ruleSavings,
                 splitMode: splitMode,
+                activeProfileId: activeProfileId,
               ),
           createCompanionCallback:
               ({
+                Value<int?> hubHlc = const Value.absent(),
+                Value<int?> hubRev = const Value.absent(),
+                Value<bool?> hubDirty = const Value.absent(),
+                Value<String?> hubNode = const Value.absent(),
                 Value<int> id = const Value.absent(),
                 Value<bool> onboardingCompleted = const Value.absent(),
                 Value<bool> appLockEnabled = const Value.absent(),
@@ -7063,7 +10915,12 @@ class $$AppSettingsTableTableManager
                 Value<int> ruleWants = const Value.absent(),
                 Value<int> ruleSavings = const Value.absent(),
                 Value<SplitMode> splitMode = const Value.absent(),
+                Value<String?> activeProfileId = const Value.absent(),
               }) => AppSettingsCompanion.insert(
+                hubHlc: hubHlc,
+                hubRev: hubRev,
+                hubDirty: hubDirty,
+                hubNode: hubNode,
                 id: id,
                 onboardingCompleted: onboardingCompleted,
                 appLockEnabled: appLockEnabled,
@@ -7071,6 +10928,7 @@ class $$AppSettingsTableTableManager
                 ruleWants: ruleWants,
                 ruleSavings: ruleSavings,
                 splitMode: splitMode,
+                activeProfileId: activeProfileId,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -7106,6 +10964,969 @@ typedef $$AppSettingsTableProcessedTableManager =
       AppSetting,
       PrefetchHooks Function()
     >;
+typedef $$ProfilesTableCreateCompanionBuilder = ProfilesCompanion Function({
+  Value<DateTime?> archivedAt,
+  Value<int?> hubHlc,
+  Value<int?> hubRev,
+  Value<bool?> hubDirty,
+  Value<String?> hubNode,
+  required String id,
+  required String name,
+  Value<String?> short,
+  Value<int> colorIndex,
+  Value<ProfileKind> kind,
+  Value<int?> birthYear,
+  Value<String?> userId,
+  Value<String?> hubExtra,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$ProfilesTableUpdateCompanionBuilder = ProfilesCompanion Function({
+  Value<DateTime?> archivedAt,
+  Value<int?> hubHlc,
+  Value<int?> hubRev,
+  Value<bool?> hubDirty,
+  Value<String?> hubNode,
+  Value<String> id,
+  Value<String> name,
+  Value<String?> short,
+  Value<int> colorIndex,
+  Value<ProfileKind> kind,
+  Value<int?> birthYear,
+  Value<String?> userId,
+  Value<String?> hubExtra,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+class $$ProfilesTableFilterComposer
+    extends Composer<_$AppDatabase, $ProfilesTable> {
+  $$ProfilesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hubHlc => $composableBuilder(
+    column: $table.hubHlc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get hubRev => $composableBuilder(
+    column: $table.hubRev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get hubDirty => $composableBuilder(
+    column: $table.hubDirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hubNode => $composableBuilder(
+    column: $table.hubNode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get short => $composableBuilder(
+    column: $table.short,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get colorIndex => $composableBuilder(
+    column: $table.colorIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<ProfileKind, ProfileKind, int> get kind =>
+      $composableBuilder(
+        column: $table.kind,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get birthYear => $composableBuilder(
+    column: $table.birthYear,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hubExtra => $composableBuilder(
+    column: $table.hubExtra,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ProfilesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ProfilesTable> {
+  $$ProfilesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get hubHlc => $composableBuilder(
+    column: $table.hubHlc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get hubRev => $composableBuilder(
+    column: $table.hubRev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get hubDirty => $composableBuilder(
+    column: $table.hubDirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hubNode => $composableBuilder(
+    column: $table.hubNode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get short => $composableBuilder(
+    column: $table.short,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get colorIndex => $composableBuilder(
+    column: $table.colorIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get birthYear => $composableBuilder(
+    column: $table.birthYear,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hubExtra => $composableBuilder(
+    column: $table.hubExtra,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ProfilesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ProfilesTable> {
+  $$ProfilesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get archivedAt => $composableBuilder(
+    column: $table.archivedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get hubHlc =>
+      $composableBuilder(column: $table.hubHlc, builder: (column) => column);
+
+  GeneratedColumn<int> get hubRev =>
+      $composableBuilder(column: $table.hubRev, builder: (column) => column);
+
+  GeneratedColumn<bool> get hubDirty =>
+      $composableBuilder(column: $table.hubDirty, builder: (column) => column);
+
+  GeneratedColumn<String> get hubNode =>
+      $composableBuilder(column: $table.hubNode, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get short =>
+      $composableBuilder(column: $table.short, builder: (column) => column);
+
+  GeneratedColumn<int> get colorIndex => $composableBuilder(
+    column: $table.colorIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<ProfileKind, int> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<int> get birthYear =>
+      $composableBuilder(column: $table.birthYear, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get hubExtra =>
+      $composableBuilder(column: $table.hubExtra, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$ProfilesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ProfilesTable,
+          Profile,
+          $$ProfilesTableFilterComposer,
+          $$ProfilesTableOrderingComposer,
+          $$ProfilesTableAnnotationComposer,
+          $$ProfilesTableCreateCompanionBuilder,
+          $$ProfilesTableUpdateCompanionBuilder,
+          (Profile, BaseReferences<_$AppDatabase, $ProfilesTable, Profile>),
+          Profile,
+          PrefetchHooks Function()
+        > {
+  $$ProfilesTableTableManager(_$AppDatabase db, $ProfilesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ProfilesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ProfilesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ProfilesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<DateTime?> archivedAt = const Value.absent(),
+                Value<int?> hubHlc = const Value.absent(),
+                Value<int?> hubRev = const Value.absent(),
+                Value<bool?> hubDirty = const Value.absent(),
+                Value<String?> hubNode = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> short = const Value.absent(),
+                Value<int> colorIndex = const Value.absent(),
+                Value<ProfileKind> kind = const Value.absent(),
+                Value<int?> birthYear = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<String?> hubExtra = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ProfilesCompanion(
+                archivedAt: archivedAt,
+                hubHlc: hubHlc,
+                hubRev: hubRev,
+                hubDirty: hubDirty,
+                hubNode: hubNode,
+                id: id,
+                name: name,
+                short: short,
+                colorIndex: colorIndex,
+                kind: kind,
+                birthYear: birthYear,
+                userId: userId,
+                hubExtra: hubExtra,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                Value<DateTime?> archivedAt = const Value.absent(),
+                Value<int?> hubHlc = const Value.absent(),
+                Value<int?> hubRev = const Value.absent(),
+                Value<bool?> hubDirty = const Value.absent(),
+                Value<String?> hubNode = const Value.absent(),
+                required String id,
+                required String name,
+                Value<String?> short = const Value.absent(),
+                Value<int> colorIndex = const Value.absent(),
+                Value<ProfileKind> kind = const Value.absent(),
+                Value<int?> birthYear = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
+                Value<String?> hubExtra = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => ProfilesCompanion.insert(
+                archivedAt: archivedAt,
+                hubHlc: hubHlc,
+                hubRev: hubRev,
+                hubDirty: hubDirty,
+                hubNode: hubNode,
+                id: id,
+                name: name,
+                short: short,
+                colorIndex: colorIndex,
+                kind: kind,
+                birthYear: birthYear,
+                userId: userId,
+                hubExtra: hubExtra,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ProfilesTable, Profile>(table),
+                  BaseReferences<_$AppDatabase, $ProfilesTable, Profile>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ProfilesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ProfilesTable,
+      Profile,
+      $$ProfilesTableFilterComposer,
+      $$ProfilesTableOrderingComposer,
+      $$ProfilesTableAnnotationComposer,
+      $$ProfilesTableCreateCompanionBuilder,
+      $$ProfilesTableUpdateCompanionBuilder,
+      (Profile, BaseReferences<_$AppDatabase, $ProfilesTable, Profile>),
+      Profile,
+      PrefetchHooks Function()
+    >;
+typedef $$HubConfigTableCreateCompanionBuilder = HubConfigCompanion Function({
+  Value<int> id,
+  Value<String?> account,
+  Value<String?> familyId,
+  Value<bool> shareWithFamily,
+  Value<String?> budgetSpaceId,
+  Value<String?> profileSpaceId,
+  Value<String?> familyName,
+  Value<int?> familyNameHlc,
+  Value<int> familyNameRev,
+  Value<String?> familyNameNode,
+  Value<bool> familyNameDirty,
+  Value<bool> profilesMerged,
+  Value<bool> aiEnabled,
+  Value<DateTime?> lastSyncAt,
+  Value<String?> lastError,
+});
+typedef $$HubConfigTableUpdateCompanionBuilder = HubConfigCompanion Function({
+  Value<int> id,
+  Value<String?> account,
+  Value<String?> familyId,
+  Value<bool> shareWithFamily,
+  Value<String?> budgetSpaceId,
+  Value<String?> profileSpaceId,
+  Value<String?> familyName,
+  Value<int?> familyNameHlc,
+  Value<int> familyNameRev,
+  Value<String?> familyNameNode,
+  Value<bool> familyNameDirty,
+  Value<bool> profilesMerged,
+  Value<bool> aiEnabled,
+  Value<DateTime?> lastSyncAt,
+  Value<String?> lastError,
+});
+
+class $$HubConfigTableFilterComposer
+    extends Composer<_$AppDatabase, $HubConfigTable> {
+  $$HubConfigTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get account => $composableBuilder(
+    column: $table.account,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get familyId => $composableBuilder(
+    column: $table.familyId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get shareWithFamily => $composableBuilder(
+    column: $table.shareWithFamily,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get budgetSpaceId => $composableBuilder(
+    column: $table.budgetSpaceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get profileSpaceId => $composableBuilder(
+    column: $table.profileSpaceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get familyName => $composableBuilder(
+    column: $table.familyName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get familyNameHlc => $composableBuilder(
+    column: $table.familyNameHlc,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get familyNameRev => $composableBuilder(
+    column: $table.familyNameRev,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get familyNameNode => $composableBuilder(
+    column: $table.familyNameNode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get familyNameDirty => $composableBuilder(
+    column: $table.familyNameDirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get profilesMerged => $composableBuilder(
+    column: $table.profilesMerged,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get aiEnabled => $composableBuilder(
+    column: $table.aiEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HubConfigTableOrderingComposer
+    extends Composer<_$AppDatabase, $HubConfigTable> {
+  $$HubConfigTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get account => $composableBuilder(
+    column: $table.account,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get familyId => $composableBuilder(
+    column: $table.familyId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get shareWithFamily => $composableBuilder(
+    column: $table.shareWithFamily,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get budgetSpaceId => $composableBuilder(
+    column: $table.budgetSpaceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get profileSpaceId => $composableBuilder(
+    column: $table.profileSpaceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get familyName => $composableBuilder(
+    column: $table.familyName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get familyNameHlc => $composableBuilder(
+    column: $table.familyNameHlc,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get familyNameRev => $composableBuilder(
+    column: $table.familyNameRev,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get familyNameNode => $composableBuilder(
+    column: $table.familyNameNode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get familyNameDirty => $composableBuilder(
+    column: $table.familyNameDirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get profilesMerged => $composableBuilder(
+    column: $table.profilesMerged,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get aiEnabled => $composableBuilder(
+    column: $table.aiEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lastError => $composableBuilder(
+    column: $table.lastError,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HubConfigTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HubConfigTable> {
+  $$HubConfigTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get account =>
+      $composableBuilder(column: $table.account, builder: (column) => column);
+
+  GeneratedColumn<String> get familyId =>
+      $composableBuilder(column: $table.familyId, builder: (column) => column);
+
+  GeneratedColumn<bool> get shareWithFamily => $composableBuilder(
+    column: $table.shareWithFamily,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get budgetSpaceId => $composableBuilder(
+    column: $table.budgetSpaceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get profileSpaceId => $composableBuilder(
+    column: $table.profileSpaceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get familyName => $composableBuilder(
+    column: $table.familyName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get familyNameHlc => $composableBuilder(
+    column: $table.familyNameHlc,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get familyNameRev => $composableBuilder(
+    column: $table.familyNameRev,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get familyNameNode => $composableBuilder(
+    column: $table.familyNameNode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get familyNameDirty => $composableBuilder(
+    column: $table.familyNameDirty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get profilesMerged => $composableBuilder(
+    column: $table.profilesMerged,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get aiEnabled =>
+      $composableBuilder(column: $table.aiEnabled, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get lastSyncAt => $composableBuilder(
+    column: $table.lastSyncAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get lastError =>
+      $composableBuilder(column: $table.lastError, builder: (column) => column);
+}
+
+class $$HubConfigTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HubConfigTable,
+          HubConfigData,
+          $$HubConfigTableFilterComposer,
+          $$HubConfigTableOrderingComposer,
+          $$HubConfigTableAnnotationComposer,
+          $$HubConfigTableCreateCompanionBuilder,
+          $$HubConfigTableUpdateCompanionBuilder,
+          (
+            HubConfigData,
+            BaseReferences<_$AppDatabase, $HubConfigTable, HubConfigData>,
+          ),
+          HubConfigData,
+          PrefetchHooks Function()
+        > {
+  $$HubConfigTableTableManager(_$AppDatabase db, $HubConfigTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HubConfigTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HubConfigTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HubConfigTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String?> account = const Value.absent(),
+                Value<String?> familyId = const Value.absent(),
+                Value<bool> shareWithFamily = const Value.absent(),
+                Value<String?> budgetSpaceId = const Value.absent(),
+                Value<String?> profileSpaceId = const Value.absent(),
+                Value<String?> familyName = const Value.absent(),
+                Value<int?> familyNameHlc = const Value.absent(),
+                Value<int> familyNameRev = const Value.absent(),
+                Value<String?> familyNameNode = const Value.absent(),
+                Value<bool> familyNameDirty = const Value.absent(),
+                Value<bool> profilesMerged = const Value.absent(),
+                Value<bool> aiEnabled = const Value.absent(),
+                Value<DateTime?> lastSyncAt = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+              }) => HubConfigCompanion(
+                id: id,
+                account: account,
+                familyId: familyId,
+                shareWithFamily: shareWithFamily,
+                budgetSpaceId: budgetSpaceId,
+                profileSpaceId: profileSpaceId,
+                familyName: familyName,
+                familyNameHlc: familyNameHlc,
+                familyNameRev: familyNameRev,
+                familyNameNode: familyNameNode,
+                familyNameDirty: familyNameDirty,
+                profilesMerged: profilesMerged,
+                aiEnabled: aiEnabled,
+                lastSyncAt: lastSyncAt,
+                lastError: lastError,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String?> account = const Value.absent(),
+                Value<String?> familyId = const Value.absent(),
+                Value<bool> shareWithFamily = const Value.absent(),
+                Value<String?> budgetSpaceId = const Value.absent(),
+                Value<String?> profileSpaceId = const Value.absent(),
+                Value<String?> familyName = const Value.absent(),
+                Value<int?> familyNameHlc = const Value.absent(),
+                Value<int> familyNameRev = const Value.absent(),
+                Value<String?> familyNameNode = const Value.absent(),
+                Value<bool> familyNameDirty = const Value.absent(),
+                Value<bool> profilesMerged = const Value.absent(),
+                Value<bool> aiEnabled = const Value.absent(),
+                Value<DateTime?> lastSyncAt = const Value.absent(),
+                Value<String?> lastError = const Value.absent(),
+              }) => HubConfigCompanion.insert(
+                id: id,
+                account: account,
+                familyId: familyId,
+                shareWithFamily: shareWithFamily,
+                budgetSpaceId: budgetSpaceId,
+                profileSpaceId: profileSpaceId,
+                familyName: familyName,
+                familyNameHlc: familyNameHlc,
+                familyNameRev: familyNameRev,
+                familyNameNode: familyNameNode,
+                familyNameDirty: familyNameDirty,
+                profilesMerged: profilesMerged,
+                aiEnabled: aiEnabled,
+                lastSyncAt: lastSyncAt,
+                lastError: lastError,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HubConfigTable, HubConfigData>(table),
+                  BaseReferences<_$AppDatabase, $HubConfigTable, HubConfigData>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HubConfigTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HubConfigTable,
+      HubConfigData,
+      $$HubConfigTableFilterComposer,
+      $$HubConfigTableOrderingComposer,
+      $$HubConfigTableAnnotationComposer,
+      $$HubConfigTableCreateCompanionBuilder,
+      $$HubConfigTableUpdateCompanionBuilder,
+      (
+        HubConfigData,
+        BaseReferences<_$AppDatabase, $HubConfigTable, HubConfigData>,
+      ),
+      HubConfigData,
+      PrefetchHooks Function()
+    >;
+typedef $$HubSpaceStateTableCreateCompanionBuilder =
+    HubSpaceStateCompanion Function({
+      required String spaceId,
+      Value<int> cursor,
+      Value<int> rowid,
+    });
+typedef $$HubSpaceStateTableUpdateCompanionBuilder =
+    HubSpaceStateCompanion Function({
+      Value<String> spaceId,
+      Value<int> cursor,
+      Value<int> rowid,
+    });
+
+class $$HubSpaceStateTableFilterComposer
+    extends Composer<_$AppDatabase, $HubSpaceStateTable> {
+  $$HubSpaceStateTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get spaceId => $composableBuilder(
+    column: $table.spaceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cursor => $composableBuilder(
+    column: $table.cursor,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$HubSpaceStateTableOrderingComposer
+    extends Composer<_$AppDatabase, $HubSpaceStateTable> {
+  $$HubSpaceStateTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get spaceId => $composableBuilder(
+    column: $table.spaceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cursor => $composableBuilder(
+    column: $table.cursor,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$HubSpaceStateTableAnnotationComposer
+    extends Composer<_$AppDatabase, $HubSpaceStateTable> {
+  $$HubSpaceStateTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get spaceId =>
+      $composableBuilder(column: $table.spaceId, builder: (column) => column);
+
+  GeneratedColumn<int> get cursor =>
+      $composableBuilder(column: $table.cursor, builder: (column) => column);
+}
+
+class $$HubSpaceStateTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $HubSpaceStateTable,
+          HubSpaceStateData,
+          $$HubSpaceStateTableFilterComposer,
+          $$HubSpaceStateTableOrderingComposer,
+          $$HubSpaceStateTableAnnotationComposer,
+          $$HubSpaceStateTableCreateCompanionBuilder,
+          $$HubSpaceStateTableUpdateCompanionBuilder,
+          (
+            HubSpaceStateData,
+            BaseReferences<
+              _$AppDatabase,
+              $HubSpaceStateTable,
+              HubSpaceStateData
+            >,
+          ),
+          HubSpaceStateData,
+          PrefetchHooks Function()
+        > {
+  $$HubSpaceStateTableTableManager(_$AppDatabase db, $HubSpaceStateTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$HubSpaceStateTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$HubSpaceStateTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$HubSpaceStateTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> spaceId = const Value.absent(),
+                Value<int> cursor = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HubSpaceStateCompanion(
+                spaceId: spaceId,
+                cursor: cursor,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String spaceId,
+                Value<int> cursor = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => HubSpaceStateCompanion.insert(
+                spaceId: spaceId,
+                cursor: cursor,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$HubSpaceStateTable, HubSpaceStateData>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $HubSpaceStateTable,
+                    HubSpaceStateData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$HubSpaceStateTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $HubSpaceStateTable,
+      HubSpaceStateData,
+      $$HubSpaceStateTableFilterComposer,
+      $$HubSpaceStateTableOrderingComposer,
+      $$HubSpaceStateTableAnnotationComposer,
+      $$HubSpaceStateTableCreateCompanionBuilder,
+      $$HubSpaceStateTableUpdateCompanionBuilder,
+      (
+        HubSpaceStateData,
+        BaseReferences<_$AppDatabase, $HubSpaceStateTable, HubSpaceStateData>,
+      ),
+      HubSpaceStateData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7122,4 +11943,10 @@ class $AppDatabaseManager {
       $$BudgetItemsTableTableManager(_db, _db.budgetItems);
   $$AppSettingsTableTableManager get appSettings =>
       $$AppSettingsTableTableManager(_db, _db.appSettings);
+  $$ProfilesTableTableManager get profiles =>
+      $$ProfilesTableTableManager(_db, _db.profiles);
+  $$HubConfigTableTableManager get hubConfig =>
+      $$HubConfigTableTableManager(_db, _db.hubConfig);
+  $$HubSpaceStateTableTableManager get hubSpaceState =>
+      $$HubSpaceStateTableTableManager(_db, _db.hubSpaceState);
 }

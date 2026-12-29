@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../app_database.dart';
+import 'profile_repository.dart';
 
 const _uuid = Uuid();
 
@@ -160,8 +161,10 @@ class HouseholdRepository {
     required String Function(String name) mainAccountName,
     required String incomeLabel,
   }) => _db.transaction(() async {
+    String? first;
     for (final member in members) {
       final id = await addPerson(member.name);
+      first ??= id;
       if (member.netCents > 0) {
         await saveIncome(
           personId: id,
@@ -175,6 +178,12 @@ class HouseholdRepository {
         ownerPersonId: id,
         isMain: true,
       );
+    }
+    // Erste Person = ich: eigenes Profil anlegen und verknüpfen.
+    if (first != null) {
+      await ProfileRepository(
+        _db,
+      ).ensureOwnProfile(members.first.name, personId: first);
     }
   });
 }

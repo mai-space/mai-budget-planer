@@ -27,6 +27,14 @@ dependencies:
   # Gleiches Sicherungsformat wie Mai Doctor Hub (AES-256-GCM / PBKDF2).
   mai_backup_format:
     path: packages/mai_backup_format
+  # Familienserver (Mai Hub): Ende-zu-Ende-verschlüsselter Sync, Profile, KI.
+  mai_hub_client:
+    git:
+      url: https://github.com/mai-space/app-hub.git
+      path: clients/dart/mai_hub_client
+      ref: 7f1597d
+  http: ^1.2.0
+  qr_flutter: ^4.1.0
 
 dev_dependencies:
   flutter_test:

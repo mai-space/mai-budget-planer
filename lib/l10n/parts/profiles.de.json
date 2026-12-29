@@ -1,0 +1,75 @@
+{
+  "profilesTitle": "Profile",
+  "profilesHint": "Profile gelten in allen Mai-Apps. Mit dem Familienserver sieht die ganze Familie dieselben Personen.",
+  "profilesAdd": "Profil hinzufügen",
+  "profilesEdit": "Profil bearbeiten",
+  "profilesName": "Name",
+  "profilesMe": "Ich",
+  "profilesSetMe": "Das bin ich",
+  "profilesArchive": "Profil entfernen",
+  "profilesArchiveText": "Das Profil verschwindet auch in den anderen Mai-Apps der Familie. Posten und Personen im Budget bleiben erhalten.",
+  "profileKindAdult": "Erwachsen",
+  "profileKindChild": "Kind",
+  "profileKindPet": "Haustier",
+  "profilesLinked": "Im Budget: {name}",
+  "@profilesLinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profilesSummary": "{count, plural, =0{Noch keine Profile} =1{1 Profil} other{{count} Profile}}",
+  "@profilesSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "householdLinkProfile": "Profil verknüpfen",
+  "householdNoProfile": "Kein Profil",
+  "householdLinkedProfile": "Profil: {name}",
+  "@householdLinkedProfile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewForWhom": "Für wen?",
+  "overviewHousehold": "Haushalt",
+  "overviewPersonTitle": "Für {name}",
+  "@overviewPersonTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewPersonIncome": "Netto",
+  "overviewPersonPays": "Überweist für Posten",
+  "overviewPersonFree": "Bleibt übrig",
+  "overviewPersonPaysTo": "Ausgleich an {name}: {amount}",
+  "@overviewPersonPaysTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewPersonGetsFrom": "Ausgleich von {name}: {amount}",
+  "@overviewPersonGetsFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
+}

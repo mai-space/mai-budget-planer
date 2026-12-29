@@ -4,6 +4,9 @@ import '../../data/database_provider.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../domain/money.dart';
 import '../../l10n/l10n.dart';
+import '../../sync/hub_scope.dart';
+import '../hub/hub_page.dart';
+import 'profiles_page.dart';
 import '../../shell/app_shell.dart';
 import '../../theme/app_theme.dart';
 import 'accounts_page.dart';
@@ -38,6 +41,7 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = SnapshotScope.of(context).snapshot;
+    final hub = HubScope.of(context);
     final l10n = context.l10n;
     final theme = Theme.of(context);
     Widget section(String title) => Padding(
@@ -58,6 +62,13 @@ class SettingsPage extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           section(l10n.settingsBudgetSection),
+          ListTile(
+            leading: const Icon(Icons.face_outlined),
+            title: Text(l10n.profilesTitle),
+            subtitle: Text(l10n.profilesSummary(s.profiles.length)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => push(const ProfilesPage()),
+          ),
           ListTile(
             leading: const Icon(Icons.people_outline),
             title: Text(l10n.settingsHousehold),
@@ -97,6 +108,16 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
             onTap: () => _editRule(context),
+          ),
+          section(l10n.settingsHubSection),
+          ListTile(
+            leading: Icon(
+              hub.connected ? Icons.cloud_done_outlined : Icons.cloud_off_outlined,
+            ),
+            title: Text(l10n.hubTitle),
+            subtitle: Text(hubStatusText(l10n, hub)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => push(const HubPage()),
           ),
           section(l10n.settingsSecuritySection),
           const Padding(

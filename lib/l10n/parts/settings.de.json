@@ -58,7 +58,7 @@
   "settingsLockUnlock": "Entsperren",
   "settingsBackupSection": "Sicherung",
   "settingsPrivacySection": "Datenschutz",
-  "settingsPrivacyText": "Alle Daten liegen verschlüsselt in der App auf diesem Gerät (SQLCipher-kompatibel, Schlüssel im Android-Keystore). Die App hat keine Internet-Berechtigung, nimmt nicht an Android-Backups teil und überträgt nichts. Daten verlassen das Gerät nur über eine Sicherung, die du selbst mit Passwort erstellst.",
+  "settingsPrivacyText": "Alle Daten liegen verschlüsselt in der App auf diesem Gerät (SQLCipher-kompatibel, Schlüssel im Android-Keystore). Ohne eingetragenen Familienserver baut die App keine Verbindung auf und überträgt nichts. Mit Familienserver gehen die Daten Ende-zu-Ende verschlüsselt nur an eure eigene Adresse – der Server kann sie nicht lesen. Die App nimmt nicht an Android-Backups teil; Sicherungen erstellst du selbst mit Passwort.",
   "settingsKeyUnavailableTitle": "Schlüssel gerade nicht verfügbar",
   "settingsKeyUnavailableText": "Der Schlüssel deiner verschlüsselten Daten konnte gerade nicht gelesen werden. Deine Daten sind unverändert — bitte versuche es gleich noch einmal.",
   "settingsUnreadableTitle": "Alte Daten nicht lesbar",

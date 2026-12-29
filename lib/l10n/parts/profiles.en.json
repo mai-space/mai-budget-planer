@@ -1,0 +1,75 @@
+{
+  "profilesTitle": "Profiles",
+  "profilesHint": "Profiles are shared by all Mai apps. With the family server, the whole family sees the same people.",
+  "profilesAdd": "Add profile",
+  "profilesEdit": "Edit profile",
+  "profilesName": "Name",
+  "profilesMe": "Me",
+  "profilesSetMe": "This is me",
+  "profilesArchive": "Remove profile",
+  "profilesArchiveText": "The profile also disappears from the family's other Mai apps. Items and people in the budget stay.",
+  "profileKindAdult": "Adult",
+  "profileKindChild": "Child",
+  "profileKindPet": "Pet",
+  "profilesLinked": "In the budget: {name}",
+  "@profilesLinked": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "profilesSummary": "{count, plural, =0{No profiles yet} =1{1 profile} other{{count} profiles}}",
+  "@profilesSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "householdLinkProfile": "Link profile",
+  "householdNoProfile": "No profile",
+  "householdLinkedProfile": "Profile: {name}",
+  "@householdLinkedProfile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewForWhom": "For whom?",
+  "overviewHousehold": "Household",
+  "overviewPersonTitle": "For {name}",
+  "@overviewPersonTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewPersonIncome": "Net income",
+  "overviewPersonPays": "Transfers for items",
+  "overviewPersonFree": "Left over",
+  "overviewPersonPaysTo": "Pays {name}: {amount}",
+  "@overviewPersonPaysTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewPersonGetsFrom": "Gets from {name}: {amount}",
+  "@overviewPersonGetsFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
+}

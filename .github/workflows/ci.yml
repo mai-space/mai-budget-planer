@@ -161,19 +161,28 @@ jobs:
         env:
           GRADLE_OPTS: "-Dorg.gradle.daemon=false"
 
-      # Datenschutz: weder Handy- noch Uhr-App dürfen INTERNET anfordern
-      # (auch nicht über eine Bibliothek wie die Play-Dienste).
+      # Datenschutz: Die Handy-App darf INTERNET nur für den optionalen
+      # Familienserver anfordern, keine Standort-, Telefon- oder Kontaktrechte; die Uhr-App
+      # gar kein INTERNET (auch nicht über eine Bibliothek).
       - name: Check permissions
         run: |
           aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)aapt2
-          for apk in build/app/outputs/flutter-apk/app-release.apk build/wear/outputs/apk/release/wear-release.apk; do
-            echo "== $apk"
-            "$aapt2" dump permissions "$apk" | tee perms.txt
-            if grep -q 'android.permission.INTERNET' perms.txt; then
-              echo "::error::$apk fordert INTERNET an"
+          phone=build/app/outputs/flutter-apk/app-release.apk
+          wear=build/wear/outputs/apk/release/wear-release.apk
+          echo "== $phone"
+          "$aapt2" dump permissions "$phone" | tee perms.txt
+          for p in READ_PHONE_STATE ACCESS_FINE_LOCATION READ_CONTACTS; do
+            if grep -q "android.permission.$p" perms.txt; then
+              echo "::error::$phone fordert $p an"
               exit 1
             fi
           done
+          echo "== $wear"
+          "$aapt2" dump permissions "$wear" | tee perms.txt
+          if grep -q 'android.permission.INTERNET' perms.txt; then
+            echo "::error::$wear fordert INTERNET an"
+            exit 1
+          fi
 
       # Einheitlicher Dateiname über alle Mai-Apps
       - name: Rename APK

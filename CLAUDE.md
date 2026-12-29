@@ -9,8 +9,15 @@ und gleicher Stack wie Mai Doctor Hub. UI Deutsch/Englisch nach Systemsprache.
   Sicherungen, Screenshots mit echten Zahlen. Testdaten sind frei erfunden
   (Beispielhaushalt „Alex“/„Sam“). `.gitignore` blockt `*.xlsx`, `*.csv`,
   `*.maibudget` usw. — nicht aufweichen.
-- Keine INTERNET-Berechtigung im Release-Manifest, kein Android-Backup
+- INTERNET nur für den optionalen Familienserver (Mai Hub, `lib/sync/`):
+  Verbindungen ausschließlich zur eingetragenen Adresse, nur HTTPS
+  (`network_security_config.xml`, Ausnahme localhost/Emulator), ohne Server
+  kein Netzverkehr. Uhr-App ohne INTERNET (CI prüft). Kein Android-Backup
   (`allowBackup=false`, `data_extraction_rules.xml`), keine Analytics.
+- Hub-Anmeldung (`hub_config.account`, private Schlüssel) nie in Sicherungen
+  oder Logs. KI nur auf Tippen, Standard aus; an die KI nur Summen bzw. die
+  Postenbezeichnung, nie Namen, Notizen, Vertrags- oder Telefonnummern
+  (`lib/domain/budget_ai.dart`, Test `budget_ai_test.dart`).
 
 ## Rückwärtskompatibilität (sobald es echte Nutzer gibt)
 
@@ -26,6 +33,14 @@ und gleicher Stack wie Mai Doctor Hub. UI Deutsch/Englisch nach Systemsprache.
   - `CategoryKey`-Werte nie umbenennen (Regeln in `insights.dart` hängen dran).
   - Danach: `dart run build_runner build --delete-conflicting-outputs` und
     `UPDATE_SCHEMA=1 flutter test test/schema_contract_test.dart`.
+- **Familienserver (`lib/sync/`, Protokoll in `mai-space/app-hub`)** —
+  Sammlungsnamen = Tabellennamen, nie umbenennen; Profile heißen dort
+  `profile` (gemeinsamer `hub`-Space). Inhalt `d` = `toJson()` ohne `hub_*`;
+  neue Spalten brauchen Defaults, damit ältere Stände lesbar bleiben.
+  Lokale Änderungen markiert der Trigger aus `hub_triggers.dart`; der
+  Abgleich ändert immer eine `hub_*`-Spalte (sonst Ping-Pong). Neue geteilte
+  Tabellen: `with HubSynced`, in `hubSyncedTables` und
+  `HubRecords.budgetCollections` aufnehmen.
 - **Sicherungen (`packages/mai_backup_format`, `backup_service_io.dart`)** —
   ältere Sicherungen müssen wiederherstellbar bleiben (Restore migriert).
   Manifest nur erweitern; `app` bleibt `mai_budget_planer`.
