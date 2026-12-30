@@ -1,7 +1,8 @@
-Budget hilft dir, dein Haushaltsbudget zu planen – allein, zu zweit oder als Familie. Du trägst ein, was regelmäßig reinkommt und rausgeht, und siehst sofort, was im Monat wirklich frei bleibt. Alles bleibt auf deinem Gerät: kein Konto, keine Bankanbindung, keine Werbung, keine Internet-Berechtigung.
+Budget hilft dir, dein Haushaltsbudget zu planen – allein, zu zweit oder als Familie. Du trägst ein, was regelmäßig reinkommt und rausgeht, und siehst sofort, was im Monat wirklich frei bleibt. Alles bleibt verschlüsselt auf deinem Gerät: kein Konto, keine Bankanbindung, keine Werbung. Teilen mit der Familie ist optional – über einen eigenen Server, Ende-zu-Ende-verschlüsselt.
 
 ÜBERSICHT
 • Frei verfügbar pro Monat oder Jahr – gesamt und je Person
+• „Für wen?“: Ansicht für den ganzen Haushalt oder ein Profil, mit Einkommen, Überweisungen und Ausgleich
 • Budgetregel 50/30/20 (Grundbedarf, Wünsche, Sparen) mit Ist und Ziel, Anteile frei anpassbar
 • Summen je Bereich, Rücklage für Jahreszahlungen und demnächst fällige Posten
 
@@ -18,7 +19,17 @@ VERTEILER
 • Prognose für Sparkonten mit Zinseszins
 
 TIPPS
-Regelbasierte Hinweise mit geschätzter Ersparnis, zum Beispiel bei einem Defizit, zu hohen Fixkosten, niedriger Sparquote, doppelten Verträgen, parallelen Streaming-Abos, unterjährig gezahlten Versicherungen, niedrigem Zins oder fehlendem Notgroschen. Die Tipps entstehen auf deinem Gerät; nichts wird verschickt.
+Regelbasierte Hinweise mit geschätzter Ersparnis, zum Beispiel bei einem Defizit, zu hohen Fixkosten, niedriger Sparquote, doppelten Verträgen, parallelen Streaming-Abos, unterjährig gezahlten Versicherungen, niedrigem Zins oder fehlendem Notgroschen. Die Tipps entstehen auf deinem Gerät.
+
+PROFILE UND FAMILIE (OPTIONAL)
+• Profile für alle im Haushalt, gemeinsam mit den anderen Mai-Apps
+• Mit eurem eigenen, selbst gehosteten Familienserver (Mai Hub) gleicht sich das Budget zwischen deinen Geräten ab – und auf Wunsch mit der Familie
+• Ende-zu-Ende-verschlüsselt: Der Server sieht keine Beträge, Namen oder Verträge
+• Einladung per QR-Code oder Link, Kopplung mit anderen Mai-Apps, Wiederherstellungsschlüssel
+• Ohne Server funktioniert alles wie gewohnt, nur auf deinem Gerät
+
+KI (OPTIONAL, STANDARD AUS)
+Über das Sprachmodell eures Familienservers: Bereich für einen Posten vorschlagen und Monatsrückblick in Worten. Nur auf Tippen, nach einem Hinweis. Gesendet werden nur Bezeichnungen und Summen – keine Namen, Notizen oder Vertragsnummern.
 
 WIDGETS UND UHR
 • Widgets für den Startbildschirm: Frei verfügbar, Demnächst fällig und Neuer Posten
@@ -27,8 +38,9 @@ WIDGETS UND UHR
 
 DATENSCHUTZ
 • Alle Daten liegen verschlüsselt auf deinem Gerät, der Schlüssel im Android-Keystore
-• Keine Internet-Berechtigung, keine Werbung, keine Analyse, kein Konto
-• Kein Android-Cloud-Backup: Umzug nur über eine passwortgeschützte Sicherungsdatei (AES-256), die du selbst erstellst und wiederherstellst
+• Internet nur für den Familienserver, den du selbst einträgst, und nur verschlüsselt (HTTPS). Ohne Server kein Netzverkehr
+• Keine Werbung, keine Analyse, kein Konto bei uns, kein Server von uns
+• Kein Android-Cloud-Backup: Umzug über eine passwortgeschützte Sicherungsdatei (AES-256) oder deinen Familienserver
 • App-Sperre mit Fingerabdruck oder Geräte-PIN; Inhalte werden dann in „Zuletzt verwendet“ und auf Screenshots ausgeblendet
 • Zur Uhr gelangen nur die Widget-Werte, und nur zu deiner eigenen gekoppelten Uhr über die Google-Play-Dienste
 

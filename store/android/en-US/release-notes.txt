@@ -1,1 +1,1 @@
-First release: plan your budget with overview, items, split and tips – encrypted on your device, no account and no internet.
+New: profiles ("For whom?") for everyone in the household, shared with the other Mai apps. Optionally connect your own family server (Mai Hub) to sync your budget between your devices and with your family, end-to-end encrypted. Also optional and off by default: AI through the server for category suggestions and a monthly review. Without a server everything stays on your device as before.

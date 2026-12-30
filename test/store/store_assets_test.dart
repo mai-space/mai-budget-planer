@@ -216,7 +216,7 @@ void main() {
       }
 
       await shot('overview');
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -620));
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -470));
       await _settle(tester);
       await shot('budget-rule');
       await tab(l10n.tabItems);
@@ -241,6 +241,17 @@ void main() {
       await shot('distribution');
       await tab(l10n.tabInsights);
       await shot('tips');
+      // Familienserver (optional): Seite ohne Verbindung, mit Hinweis zur
+      // Ende-zu-Ende-Verschlüsselung.
+      await tab(l10n.tabMore);
+      await tester.scrollUntilVisible(
+        find.text(l10n.hubTitle).last,
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.tap(find.text(l10n.hubTitle).last);
+      await _settle(tester);
+      await shot('family-server');
       // Einstellungen fehlen bewusst: dort steht „→“, das die hier geladene
       // Roboto nicht enthält (auf dem Gerät greift die Ersatzschrift).
 
@@ -356,8 +367,8 @@ class _FeatureGraphic extends StatelessWidget {
                 const SizedBox(height: 28),
                 Text(
                   de
-                      ? 'Haushaltsbudget planen –\nprivat und offline.'
-                      : 'Plan your household budget –\nprivate and offline.',
+                      ? 'Haushaltsbudget planen –\nprivat und verschlüsselt.'
+                      : 'Plan your household budget –\nprivate and encrypted.',
                   style: const TextStyle(
                     fontFamily: 'Roboto',
                     fontSize: 34,
@@ -369,8 +380,8 @@ class _FeatureGraphic extends StatelessWidget {
                 const SizedBox(height: 18),
                 Text(
                   de
-                      ? 'Kein Konto · keine Bankanbindung · verschlüsselt'
-                      : 'No account · no bank login · encrypted',
+                      ? 'Kein Konto · keine Bank · teilen nur, wenn du willst'
+                      : 'No account · no bank login · share only if you want',
                   style: const TextStyle(
                     fontFamily: 'Roboto',
                     fontSize: 22,

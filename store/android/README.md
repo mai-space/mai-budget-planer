@@ -12,7 +12,7 @@ Standardsprache, Englisch (`en-US`) fügst du als Übersetzung hinzu
 | Vollständige Beschreibung | `…/full-description.txt` | 4000 Zeichen |
 | App-Symbol | `icon-512.png` (512 × 512, PNG mit Alpha, für beide Sprachen) | 1 MB |
 | Feature-Grafik | `…/feature-graphic.png` (1024 × 500) | 15 MB |
-| Screenshots → Smartphone | `…/phone-screenshots/1-…6-*.png` (1080 × 1920), in dieser Reihenfolge | 2–8 Stück |
+| Screenshots → Smartphone | `…/phone-screenshots/1-…7-*.png` (1080 × 1920), in dieser Reihenfolge | 2–8 Stück |
 | Release → Versionshinweise | `…/release-notes.txt` (in `<de-DE>…</de-DE>` bzw. `<en-US>…</en-US>`) | 500 Zeichen |
 
 `test/store/store_texts_test.dart` prüft die Zeichengrenzen bei jedem
@@ -24,10 +24,14 @@ Standardsprache, Englisch (`en-US`) fügst du als Übersetzung hinzu
 - **Tags:** Budget, Haushaltsbuch, Finanzplanung (aus Googles Liste wählen)
 - **Kontaktdaten:** E-Mail `joel@maispace.de`, Entwicklername `maispace`
   (Name Joël Maximilian Mai). Website optional.
-- **Datenschutzerklärung, Datensicherheit, Altersfreigabe usw.:** stehen im
-  Material des Datenschutz-Threads (`play-store/budget/play-console.md` in
-  den Projektdateien), URL
+- **Datenschutzerklärung, Datensicherheit, Altersfreigabe usw.:** in
+  [`play-console.md`](play-console.md) (Stand mit Familienserver und KI).
+  Die Datenschutzerklärung selbst ist `docs/datenschutz/index.html`, URL
   `https://mai-space.github.io/mai-budget-planer/datenschutz/`.
+- **Familienserver und KI** sind optional. Die Texte sagen darum nie
+  „ohne Internet“, sondern „Internet nur für den Familienserver, den du
+  selbst einträgst“. Ändert sich, was die App verschickt, Beschreibung,
+  `play-console.md` § 2 und die Datenschutzerklärung gemeinsam anpassen.
 
 ## Wear OS
 
@@ -44,7 +48,8 @@ Beispielhaushalt „Alex“ und „Sam“ (Zahlen, Konten und Posten stehen in
 Flutter-Widget-Test startet die echte App mit einer Datenbank im
 Arbeitsspeicher, lädt Roboto und Material Icons aus dem Flutter-SDK und
 speichert die Bildschirme als PNG. Darum fehlt die Statusleiste oben, sonst
-sind es die echten Bildschirme. Die Feature-Grafik setzt der gleiche Test aus
+sind es die echten Bildschirme. Der letzte zeigt die Familienserver-Seite
+ohne Verbindung (es wird kein Server gebraucht). Die Feature-Grafik setzt der gleiche Test aus
 Logo, Text und dem Übersicht-Screenshot zusammen.
 
 Neu erzeugen (z. B. nach Änderungen an der Oberfläche):

@@ -2,8 +2,9 @@
 
 Lokaler Haushalts- und Budgetplaner — **Privacy first**, auf Deutsch und
 Englisch. Gleiche Prinzipien und gleicher Stack wie Mai Doctor Hub: alle
-Daten verschlüsselt auf dem Gerät, kein Account, kein Server, keine
-Bankanbindung.
+Daten verschlüsselt auf dem Gerät, kein Account, keine Bankanbindung.
+Optional: Abgleich mit der Familie über den selbst gehosteten Mai Hub
+(Ende-zu-Ende-verschlüsselt) und KI über dessen Gateway.
 
 > Erster Entwurf (v0.1). Konzept, Herleitung aus der bisherigen Tabelle und
 > Roadmap: [`project-docs/KONZEPT.md`](project-docs/KONZEPT.md)

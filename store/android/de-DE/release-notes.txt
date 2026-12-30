@@ -1,1 +1,1 @@
-Erste Version: Budget planen mit Übersicht, Posten, Verteiler und Tipps – verschlüsselt auf deinem Gerät, ohne Konto und ohne Internet.
+Neu: Profile („Für wen?“) für alle im Haushalt, gemeinsam mit den anderen Mai-Apps. Optional mit eurem eigenen Familienserver (Mai Hub): Budget zwischen deinen Geräten und auf Wunsch mit der Familie abgleichen, Ende-zu-Ende-verschlüsselt. Ebenfalls optional und standardmäßig aus: KI über den Server für Bereichsvorschläge und einen Monatsrückblick. Ohne Server bleibt alles wie bisher auf deinem Gerät.

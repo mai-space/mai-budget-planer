@@ -1,7 +1,8 @@
-Budget helps you plan your household budget – on your own, as a couple or as a family. Enter what comes in and goes out regularly and instantly see what is really left each month. Everything stays on your device: no account, no bank connection, no ads, no internet permission.
+Budget helps you plan your household budget – on your own, as a couple or as a family. Enter what comes in and goes out regularly and instantly see what is really left each month. Everything stays encrypted on your device: no account, no bank connection, no ads. Sharing with your family is optional – through your own server, end-to-end encrypted.
 
 OVERVIEW
 • Free to spend per month or year – in total and per person
+• “For whom?”: view the whole household or one profile, with income, transfers and settlement
 • 50/30/20 budget rule (needs, wants, savings) with actual vs. target, shares adjustable
 • Totals per category, a reserve for annual payments and items due soon
 
@@ -18,7 +19,17 @@ SPLIT
 • Savings account forecast with compound interest
 
 TIPS
-Rule-based hints with estimated savings, for example for a deficit, high fixed costs, a low savings rate, duplicate contracts, overlapping streaming subscriptions, insurance paid in instalments, low interest or a missing emergency fund. Tips are worked out on your device; nothing is sent anywhere.
+Rule-based hints with estimated savings, for example for a deficit, high fixed costs, a low savings rate, duplicate contracts, overlapping streaming subscriptions, insurance paid in instalments, low interest or a missing emergency fund. Tips are worked out on your device.
+
+PROFILES AND FAMILY (OPTIONAL)
+• Profiles for everyone in the household, shared with the other Mai apps
+• With your own self-hosted family server (Mai Hub), your budget syncs between your devices – and with your family if you want
+• End-to-end encrypted: the server sees no amounts, names or contracts
+• Invite by QR code or link, pair with other Mai apps, recovery key
+• Without a server everything works as before, only on your device
+
+AI (OPTIONAL, OFF BY DEFAULT)
+Through your family server's language model: suggest a category for an item and get a monthly review in words. Only when you tap, after a notice. Only labels and totals are sent – no names, notes or contract numbers.
 
 WIDGETS AND WATCH
 • Home screen widgets: Free to spend, Due soon and New item
@@ -27,8 +38,9 @@ WIDGETS AND WATCH
 
 PRIVACY
 • All data is stored encrypted on your device, with the key in the Android Keystore
-• No internet permission, no ads, no analytics, no account
-• No Android cloud backup: move to a new phone with a password-protected backup file (AES-256) that you create and restore yourself
+• Internet only for the family server you enter yourself, and only encrypted (HTTPS). No server, no network traffic
+• No ads, no analytics, no account with us, no server of ours
+• No Android cloud backup: move to a new phone with a password-protected backup file (AES-256) or your family server
 • App lock with fingerprint or device PIN; content is then hidden in recent apps and screenshots
 • Only the widget values reach your watch, and only your own paired watch via Google Play services
 
